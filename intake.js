@@ -124,6 +124,8 @@ document.querySelectorAll('[data-close-dialog]').forEach(button => {
   button.addEventListener('click', () => document.getElementById(button.dataset.closeDialog).close());
 });
 pageBack.addEventListener('click', () => {
+  if (saving) return;
+  if (activePanel === 'info' && infoVehicle) return showInfoPicker();
   if (activePanel === 'intake' && !intakeForm.hidden) return showIntakeStep('styles', true);
   if (activePanel === 'attributes' && !attributesForm.hidden) return showAttributePicker();
   const returningFromManagement = activePanel !== 'settings';
@@ -132,18 +134,22 @@ pageBack.addEventListener('click', () => {
   menu.showModal();
 });
 function openPanel(panel) {
+  if (saving) return;
+  if (activePanel === 'info' || panel === 'info') resetVehicleForm();
   activePanel = panel;
+  infoPicker.hidden = panel !== 'info';
+  if (panel === 'info') showInfoPicker();
   document.getElementById('settings-panel').hidden = panel !== 'settings';
   pageBack.hidden = panel === 'garage';
   attributesPanel.hidden = panel !== 'attributes';
   if (panel === 'attributes') showAttributePicker();
   garagePanel.hidden = panel !== 'garage';
-  intakePanel.hidden = panel !== 'intake';
+  intakePanel.hidden = panel !== 'intake' && panel !== 'info';
   departurePanel.hidden = panel !== 'departure';
-  functionTitle.textContent = {garage:'我的车库', intake:'车辆入库', departure:'车辆出库', attributes:'车辆属性', settings:'设置'}[panel];
+  functionTitle.textContent = {garage:'我的车库', info:'车辆信息修改', intake:'车辆入库', departure:'车辆出库', attributes:'车辆属性', settings:'设置'}[panel];
   if (panel === 'intake') showIntakeStep('styles');
   if (panel === 'departure') refreshDeparture();
-  if (panel === 'intake' || panel === 'departure' || panel === 'attributes') document.getElementById('vehicle-management').open = true;
+  if (panel === 'info' || panel === 'intake' || panel === 'departure' || panel === 'attributes') document.getElementById('vehicle-management').open = true;
   menuCards.forEach(card => {
     if (card.dataset.panel === panel) card.setAttribute('aria-current', 'page');
     else card.removeAttribute('aria-current');
@@ -153,6 +159,8 @@ function openPanel(panel) {
 
 menuButton.addEventListener('click', () => {
   if (menu.open) return;
+  finish(null,true);
+  launchSequence.reset();
   menu.showModal();
   menuButton.setAttribute('aria-expanded', 'true');
 });
@@ -231,13 +239,11 @@ async function saveStoredCar(vehicle) {
 async function deleteStoredCar(vehicle) {
   const database = await openGarageDatabase();
   return new Promise((resolve, reject) => {
-    const storeName = vehicle.local ? 'vehicles' : 'removed-built-ins';
-    const transaction = database.transaction(storeName, 'readwrite');
-    const store = transaction.objectStore(storeName);
+    const transaction = database.transaction(['vehicles','removed-built-ins'], 'readwrite');
     transaction.oncomplete = resolve;
     transaction.onabort = () => reject(transaction.error);
-    if (vehicle.local) store.delete(vehicle.key);
-    else store.put(true, vehicle.key);
+    transaction.objectStore('vehicles').delete(vehicle.key);
+    if (!vehicle.local) transaction.objectStore('removed-built-ins').put(true, vehicle.key);
   });
 }
 
@@ -246,7 +252,14 @@ function ensureGarageLoaded() {
   if (!garageLoad) {
     garageLoad = readStoredGarage().then(({cars, removed}) => {
       removed.forEach(removeVehicle);
-      displayStoredCars(cars);
+      // Numeric keys are uploads. String keys store local overrides of built-in cars.
+      for (const car of cars) {
+        if (typeof car.key !== 'string') continue;
+        const original = slides.find(item => item.key === car.key);
+        if (original) updateSlide(original, car);
+      }
+      displayStoredCars(cars.filter(car => typeof car.key === 'number'));
+      goTo(selected,false);
     }).catch(error => {
       garageLoad = undefined;
       throw error;
@@ -351,10 +364,130 @@ const openOutline = window.createStudioOutline(points => {
   queueStudioRender();
 });
 
+const infoPicker = document.getElementById('info-picker');
+const infoList = document.getElementById('info-vehicles');
+const infoStatus = document.getElementById('info-status');
+const undoPhoto = document.getElementById('undo-photo');
+const outlineActions = outlineButton.parentElement;
+let infoVehicle = null;
 let saving = false;
 let selectionId = 0;
 let selection = null;
 let renderTimer;
+
+function updateSlide(vehicle, record) {
+  if (record.photo) {
+    if (vehicle.source.startsWith('blob:')) URL.revokeObjectURL(vehicle.source);
+    vehicle.source = URL.createObjectURL(record.photo);
+  }
+  vehicle.name = record.name;
+  vehicle.grade = record.grade;
+  const img = vehicle.frame.querySelector('img');
+  img.alt = vehicle.name;
+  img.src = vehicle.source;
+  dots[slides.indexOf(vehicle)].setAttribute('aria-label','查看' + vehicle.name);
+}
+
+// Read and write in one transaction. Editing a name never re-encodes the old photo.
+async function saveInfo(vehicle, changes) {
+  const db = await openGarageDatabase();
+  return new Promise((resolve,reject) => {
+    const tx = db.transaction(['vehicles','removed-built-ins'],'readwrite');
+    const store = tx.objectStore('vehicles');
+    const read = store.get(vehicle.key);
+    const removed = tx.objectStore('removed-built-ins').get(vehicle.key);
+    removed.onsuccess = () => {
+      if (removed.result || (vehicle.local && !read.result)) return tx.abort();
+      store.put({...read.result,...changes},vehicle.key);
+    };
+    tx.oncomplete = resolve;
+    tx.onabort = () => reject(tx.error);
+  });
+}
+
+function resetVehicleForm() {
+  infoVehicle = null;
+  selectionId++;
+  clearPreview();
+  intakeForm.reset();
+  vehicleImage.required = true;
+  vehicleName.required = false;
+  vehicleName.placeholder = '留空时使用图片文件名';
+  intakeForm.querySelector('.name-label span').hidden = false;
+  document.getElementById('back-to-style').hidden = false;
+  customGrade.hidden = customGrade.disabled = true;
+  customGrade.required = false;
+  undoPhoto.hidden = true;
+  outlineActions.hidden = false;
+  saveVehicle.textContent = '加入车库';
+  saveVehicle.disabled = true;
+  showStatus('');
+}
+
+async function showInfoPicker() {
+  resetVehicleForm();
+  intakeForm.hidden = styleStep.hidden = true;
+  infoPicker.hidden = false;
+  infoList.replaceChildren();
+  infoStatus.textContent = '';
+  intakePanel.scrollTop = 0;
+  try {
+    await ensureGarageLoaded();
+    if (activePanel !== 'info' || infoVehicle) return;
+    if (!slides.length) infoStatus.textContent = '车库暂无车辆';
+    for (const vehicle of slides) {
+      const button = document.createElement('button');
+      button.className = 'drawer-card info-card';
+      button.type = 'button';
+      const thumb = new Image();
+      thumb.alt = '';
+      thumb.src = vehicle.source;
+      const text = document.createElement('span');
+      text.textContent = vehicle.name;
+      const grade = document.createElement('small');
+      grade.textContent = vehicle.grade || (vehicle.local ? '本地车辆' : 'S级赛车');
+      text.append(grade);
+      button.append(thumb,text);
+      button.onclick = () => editInfo(vehicle);
+      infoList.append(button);
+    }
+  } catch {
+    infoStatus.textContent = '无法读取车辆，请稍后重试。';
+  }
+}
+
+function showCurrentPhoto() {
+  selectionId++;
+  clearPreview();
+  vehicleImage.value = '';
+  preview.src = infoVehicle.source;
+  preview.alt = '当前车辆图片';
+  preview.hidden = replaceImage.hidden = saveVehicle.disabled = false;
+  pickerEmpty.hidden = undoPhoto.hidden = outlineActions.hidden = true;
+  showStatus('');
+}
+undoPhoto.onclick = () => { if (!saving && infoVehicle) showCurrentPhoto(); };
+
+function editInfo(vehicle) {
+  infoVehicle = vehicle;
+  infoPicker.hidden = true;
+  intakeForm.hidden = false;
+  document.getElementById('back-to-style').hidden = true;
+  vehicleImage.required = false;
+  vehicleName.value = vehicle.name;
+  vehicleName.required = true;
+  vehicleName.placeholder = '请输入车辆名称';
+  intakeForm.querySelector('.name-label span').hidden = true;
+  const grade = vehicle.grade || (vehicle.local ? '本地车辆' : 'S级赛车');
+  const custom = !Array.from(vehicleGrade.options).some(o => o.value === grade && grade !== 'other');
+  vehicleGrade.value = custom ? 'other' : grade;
+  customGrade.hidden = customGrade.disabled = !custom;
+  customGrade.required = custom;
+  customGrade.value = custom ? grade : '';
+  saveVehicle.textContent = '保存修改';
+  showCurrentPhoto();
+  intakePanel.scrollTop = 0;
+}
 
 function showStatus(message, isError = false) {
   intakeStatus.textContent = message;
@@ -487,7 +620,13 @@ strengthSlider.addEventListener('input', () => {
 
 vehicleImage.addEventListener('change', async () => {
   const file = vehicleImage.files[0];
-  const prepared = preferPreparedImage;
+  if (!file) {
+    if (infoVehicle) showCurrentPhoto();
+    return;
+  }
+  const prepared = infoVehicle || preferPreparedImage;
+  undoPhoto.hidden = !infoVehicle;
+  outlineActions.hidden = false;
   const request = ++selectionId;
   clearPreview();
   saveVehicle.disabled = true;
@@ -510,7 +649,8 @@ vehicleImage.addEventListener('change', async () => {
     queueStudioRender();
   } catch {
     if (request !== selectionId) return;
-    clearPreview();
+    if (infoVehicle) showCurrentPhoto();
+    else clearPreview();
     vehicleImage.value = '';
     showStatus('这张图片无法读取，请试试 JPG、PNG 或 WebP。', true);
   }
@@ -518,7 +658,14 @@ vehicleImage.addEventListener('change', async () => {
 
 intakeForm.addEventListener('submit', async event => {
   event.preventDefault();
-  if (!selection?.photo || saving) return;
+  if (saving || saveVehicle.disabled || (!selection?.photo && !infoVehicle)) return;
+  const target = infoVehicle;
+  const name = vehicleName.value.trim();
+  const grade = vehicleGrade.value === 'other' ? customGrade.value.trim() : vehicleGrade.value;
+  if (target && !name) return showStatus('请填写车辆名称。',true);
+  if (!grade) return showStatus('请填写车辆等级。',true);
+  const car = {name:name || selection.defaultName,grade};
+  if (selection?.photo) car.photo = selection.photo;
   saving = true;
   vehicleImage.disabled = true;
   vehicleName.disabled = true;
@@ -530,19 +677,20 @@ intakeForm.addEventListener('submit', async event => {
   saveVehicle.disabled = true;
   showStatus('正在保存到车库…');
 
-  const grade = vehicleGrade.value === 'other' ? customGrade.value.trim() : vehicleGrade.value;
-  const car = {name: vehicleName.value.trim() || selection.defaultName, photo: selection.photo, grade};
   try {
     await ensureGarageLoaded();
-    const key = await saveStoredCar(car);
-    intakeForm.reset();
-    customGrade.hidden = true;
-    customGrade.required = false;
-    clearPreview();
-    showStatus('');
+    if (target) {
+      await saveInfo(target,car);
+      updateSlide(target,car);
+      goTo(slides.indexOf(target),false);
+    } else {
+      const key = await saveStoredCar(car);
+      displayStoredCars([{...car,key}],true);
+    }
+    saving = false;
+    resetVehicleForm();
     openPanel('garage');
-    displayStoredCars([{...car, key}], true);
-    garageStatus.textContent = car.name + '已加入车库';
+    garageStatus.textContent = car.name + (target ? '已修改' : '已加入车库');
   } catch (error) {
     showStatus(error?.name === 'QuotaExceededError'
       ? '本机存储空间不足，图片暂未入库。'
@@ -556,7 +704,7 @@ intakeForm.addEventListener('submit', async event => {
     studioControls.disabled = false;
     outlineButton.disabled = !selection;
     resetOutlineButton.disabled = false;
-    saveVehicle.disabled = !selection?.photo;
+    saveVehicle.disabled = !selection?.photo && !infoVehicle;
   }
 });
 

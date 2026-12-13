@@ -7,10 +7,13 @@
   const shortcutName = document.getElementById('shortcut-name');
   const activate = document.getElementById('activate-button');
   const status = document.getElementById('settings-status');
-  let settings = {theme:'dark', appName:'车辆APP', startupAnimation:true, shortcutName:'Activate'};
+  let settings = {meter:'arch',theme:'dark', appName:'车辆APP', startupAnimation:true, shortcutName:'Activate'};
   function apply() {
     document.documentElement.dataset.theme = settings.theme;
     document.querySelector('meta[name="theme-color"]').content = settings.theme === 'light' ? '#ffffff' : '#000000';
+    form.elements.meter.value = settings.meter;
+    instruments.choose(settings.meter);
+    updateGesture();
     form.elements.theme.value = settings.theme;
     appName.value = settings.appName;
     shortcutName.value = settings.shortcutName;
@@ -24,6 +27,7 @@
     try {
       const saved = JSON.parse(localStorage.getItem(key));
       settings = {
+        meter:['arch','twin','bar','off'].includes(saved?.meter) ? saved.meter : 'arch',
         theme:saved?.theme === 'light' ? 'light' : 'dark',
         appName:typeof saved?.appName === 'string' ? saved.appName.trim().slice(0,40) || '车辆APP' : '车辆APP',
         startupAnimation:saved?.startupAnimation !== false,
@@ -41,6 +45,13 @@
     }
   }
   form.addEventListener('change', event => {
+    if (event.target.name === "meter") {
+      settings.meter = event.target.value;
+      instruments.choose(settings.meter);
+      updateGesture();
+      save();
+      return;
+    }
     if (event.target === startupAnimation) {
       settings.startupAnimation = startupAnimation.checked;
       activate.dataset.animation = String(settings.startupAnimation);

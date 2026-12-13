@@ -230,3 +230,66 @@ html[data-theme="light"] .launch-captions{color:#d1ffff}
 .settings-animation input:checked{background:#16828a;border-color:#72e5e8}
 .settings-animation input:checked::before{transform:translateX(18px)}
 html[data-theme="light"] .settings-animation{background:#f3f7f8;border-color:#c0d1d6;color:#223b43}
+
+/* Each instrument shares the stage with the photo, including on short screens. */
+.stage{container-type:size;isolation:isolate;--power:0}
+.stage .track{position:absolute;inset:0;z-index:1}
+.stage[data-meter="arch"] .track{top:35%;height:61%}
+.stage[data-meter="twin"] .track{height:60%}
+.stage[data-meter="bar"] .track{height:68%}
+#instruments{position:absolute;pointer-events:none;left:50%;transform:translateX(-50%);font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums;overflow:visible;z-index:2}
+[data-meter="arch"] #instruments{width:min(98cqw,96cqh);top:1.5%}
+[data-meter="twin"] #instruments{width:min(95cqw,86cqh);bottom:1%}
+[data-meter="bar"] #instruments{width:min(98cqw,98cqh);bottom:1%}
+#arch-gear{position:absolute;bottom:1%;left:50%;transform:translateX(-50%);align-items:center;gap:12px;color:#86f4f4;font:bold min(21px,6cqh) system-ui}
+#arch-gear:before,#arch-gear:after{content:'';width:42px;height:1px;background:linear-gradient(90deg,transparent,#4a999d)}
+#arch-gear:after{transform:rotate(180deg)}
+#arch-gear,#instruments{display:none}
+[data-meter="arch"] #arch-gear{display:flex}
+.meter-light{filter:drop-shadow(0 0 3px #38ebf9)}
+.frame::after{content:'';pointer-events:none;position:absolute;inset:57% 6% 1%;background:radial-gradient(ellipse,#4be9f951,transparent 68%);mix-blend-mode:screen;opacity:var(--power)}
+.stage .launch-captions{top:clamp(0px,calc(40% - 62px),calc(100% - 128px));left:1%}
+[data-meter="arch"] .launch-captions{top:clamp(0px,calc(59% - 62px),calc(100% - 128px))}
+.garage-intro{padding-top:clamp(14px,3.4vh,38px);padding-bottom:10px}
+.garage-intro:has(.vehicle-radar:not([hidden])){min-height:calc(1.5cm + (clamp(110px,28vw,180px) + 0.5cm)*.84);display:flex;flex-direction:column;justify-content:center;padding-right:calc(clamp(110px,28vw,180px) + .5cm)}
+.garage-intro:has(.vehicle-radar:not([hidden])) h1{font-size:clamp(1.45rem,6.5vw,3.4rem)}
+.meta .badge{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#car-origin{white-space:nowrap}
+.garage-intro h1[data-local]{font-size:clamp(1.5rem,7vw,3rem)}
+.garage :is(.hint,.garage-intro,.stage){-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:pinch-zoom}
+.garage footer :is(p,a){overflow-wrap:anywhere}
+.garage footer a{padding:6px 12px;text-align:center;line-height:1.2}
+.meter-settings{margin-top:20px}
+.meter-settings .style-options span{gap:5px;padding:10px;font-size:.94rem}
+.meter-settings svg{height:26px;width:64px;color:#8da4ae}
+.meter-settings input:checked+span svg{color:inherit}
+.info-card{padding:8px 12px;min-width:0}
+.info-card img{width:86px;aspect-ratio:851/520;object-fit:contain;background:#000;border-radius:7px}
+.info-card span{min-width:0;overflow-wrap:anywhere;flex:1}
+.info-card small{display:block;font-weight:400;opacity:.76;margin-top:4px;font-size:.85rem}
+#info-vehicles{grid-template-columns:minmax(0,1fr)}
+#undo-photo{margin-top:10px;width:100%}
+@media(max-height:720px){
+  .garage-intro{padding-block:8px}
+  .garage-intro .vehicle-radar{top:5px;width:104px}
+  .garage-intro:has(.vehicle-radar:not([hidden])){min-height:94px;padding-right:106px}
+  .garage .hint{margin-bottom:7px}
+  .garage footer{padding-top:8px}
+  .garage footer p{font-size:.87rem;margin-bottom:7px}
+}
+@media(orientation:landscape) and (max-height:540px){
+  .garage-intro .vehicle-radar{top:0;width:86px}
+  .garage-intro:has(.vehicle-radar:not([hidden])){min-height:74px;padding-right:86px}
+  .garage-intro h1,.garage-intro:has(.vehicle-radar:not([hidden])) h1,.garage-intro h1[data-local]{font-size:1.12rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .garage-intro{padding-block:4px}
+  .garage .meta{font-size:.78rem;gap:4px}
+  .garage .hint{font-size:.8rem}
+  .garage footer p,.garage footer a{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;display:block}
+  .garage footer a{line-height:32px}
+}
+.meter-settings{min-width:0;padding:0;border:0;margin:20px 0 0}
+.meter-settings legend{font-size:1.2rem;font-weight:650;padding:0;margin-bottom:14px}
+.meter-settings label{cursor:pointer}
+.stage:not([data-meter="off"]) #instruments{display:block}
+#arch-gear{z-index:2;pointer-events:none}
+.garage .stage .launch-line{text-shadow:0 1px 4px #000,0 0 8px #000,0 0 14px #000}

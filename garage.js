@@ -101,7 +101,7 @@ function removeVehicle(key) {
   const [dot] = dots.splice(index, 1);
   vehicle.slide.remove();
   dot.remove();
-  if (vehicle.local) URL.revokeObjectURL(vehicle.source);
+  if (vehicle.source.startsWith('blob:')) URL.revokeObjectURL(vehicle.source);
   goTo(index < selected ? selected - 1 : selected, false);
 }
 
@@ -176,7 +176,12 @@ function goTo(index, animate = true) {
   settle(index, animate);
 }
 
+function updateGesture() {
+  gestureHint.textContent = [slides.length > 1 && '左右滑动换车', instruments.enabled() && '长按加速'].filter(Boolean).join(' · ');
+  gestureHint.hidden = !slides.length || !gestureHint.textContent;
+}
 function settle(index, animate) {
+  if (index !== selected && !launchSequence.busy) instruments.reset();
   cancelDragFrame();
   selected = clampPage(index);
   const current = slides[selected];
@@ -186,7 +191,9 @@ function settle(index, animate) {
   garageIntro.hidden = empty;
   track.hidden = empty;
   paging.hidden = empty;
-  gestureHint.hidden = slides.length < 2;
+  updateGesture();
+  document.getElementById('instruments').toggleAttribute('hidden',empty);
+  document.getElementById('arch-gear').hidden = empty;
   stage.tabIndex = empty ? -1 : 0;
   if (empty) {
     showDots(false);
@@ -195,8 +202,8 @@ function settle(index, animate) {
   }
 
   heading.textContent = current.name;
-  heading.toggleAttribute('data-local', current.local);
-  carKind.textContent = current.local ? (current.grade || '本地车辆') : 'S 级赛车';
+  heading.toggleAttribute('data-local', current.local || current.name.length>6);
+  carKind.textContent = current.grade || (current.local ? '本地车辆' : 'S 级赛车');
   carOrigin.hidden = current.local;
   slides.forEach((item, i) => {
     item.slide.setAttribute('aria-hidden', String(i !== selected));
@@ -213,6 +220,11 @@ function finish(event, cancelled = false) {
   pointer = null;
   cancelDragFrame();
   if (stage.hasPointerCapture(saved.id)) stage.releasePointerCapture(saved.id);
+  clearTimeout(saved.timer);
+  if (saved.mode === 'hold') {
+    launchSequence.release();
+    return;
+  }
   if (cancelled || saved.mode === 'pending') {
     settle(selected, true);
     return;
@@ -228,14 +240,20 @@ function finish(event, cancelled = false) {
   }
 }
 
-stage.addEventListener('pointerdown', event => {
-  if (slides.length < 2 || pointer || !event.isPrimary || event.button !== 0) return;
+const gestureArea = document.getElementById('garage-panel');
+gestureArea.addEventListener('pointerdown', event => {
+  if (!slides.length || launchSequence.busy || event.target.closest('button,a,footer,.paging') || pointer || !event.isPrimary || event.button !== 0) return;
   pointer = {
-    id: event.pointerId, x: event.clientX,
+    id: event.pointerId, x: event.clientX, y:event.clientY,
     width: stage.getBoundingClientRect().width,
     start: event.timeStamp, mode: 'pending'
   };
   stage.setPointerCapture(event.pointerId);
+  if (instruments.enabled()) pointer.timer = setTimeout(() => {
+    if (pointer?.mode !== 'pending' || launchSequence.busy) return;
+    pointer.mode = 'hold';
+    launchSequence.hold();
+  },330);
 });
 
 function drawDrag() {
@@ -250,7 +268,9 @@ stage.addEventListener('pointermove', event => {
   if (!pointer || event.pointerId !== pointer.id) return;
   const dx = event.clientX - pointer.x;
   if (pointer.mode === 'pending') {
-    if (Math.abs(dx) < 5) return;
+    if (Math.hypot(dx, event.clientY - pointer.y) < 9) return;
+    clearTimeout(pointer.timer);
+    if (slides.length < 2 || Math.abs(dx) < 7) return;
     pointer.mode = 'swipe';
     showDots(true);
     // Resume from the visible transform when the last snap is still moving.
@@ -258,6 +278,7 @@ stage.addEventListener('pointermove', event => {
     pointer.origin = transform === 'none' ? selected
       : -new DOMMatrixReadOnly(transform).m41 / pointer.width;
   }
+  if (pointer.mode !== 'swipe') return;
   pointer.dx = dx;
   if (!dragFrame) dragFrame = requestAnimationFrame(drawDrag);
 });
@@ -267,6 +288,11 @@ stage.addEventListener('lostpointercapture',event => finish(event,true));
 stage.addEventListener('contextmenu',event => event.preventDefault());
 window.addEventListener('blur',() => finish(null,true));
 stage.addEventListener('keydown',event => {
+  if (launchSequence.busy) return;
+  if (event.code === "Space" && !event.repeat && !pointer && slides.length && instruments.enabled()) {
+    event.preventDefault();
+    launchSequence.hold();
+  }
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault();
     const delta = event.key === 'ArrowLeft' ? -1 : 1;
@@ -276,4 +302,6 @@ stage.addEventListener('keydown',event => {
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden)finish(null,true);
 });
+stage.addEventListener('keyup',event => { if(event.code==='Space') launchSequence.release(); });
+stage.addEventListener('blur',()=>{ if(!pointer)launchSequence.release(); });
 goTo(0,false);

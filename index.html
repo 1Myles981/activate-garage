@@ -96,7 +96,7 @@ footer{border-top:1px solid #292b2e;padding-top:18px}footer p{color:#a5adb0;font
 #offline{font-size:.85rem;font-weight:400;color:#a5adb0;letter-spacing:0}
 #offline[data-ready]{color:#72e5e8}
 <!-- Intake and menu styles -->
-</style><link rel="stylesheet" href="intake.css?v=14"></head>
+</style><link rel="stylesheet" href="intake.css?v=15"></head>
 <body><main>
 <header>
   <div class="header-title">
@@ -112,6 +112,8 @@ footer{border-top:1px solid #292b2e;padding-top:18px}footer p{color:#a5adb0;font
 <section class="garage-intro"><div id="vehicle-radar" class="vehicle-radar" hidden></div><div class="meta"><span class="badge" id="car-kind">S 级赛车</span><span id="car-origin">QQ飞车</span></div><h1 aria-live="polite">终极迈凯轮</h1></section>
 <div class="stage" id="stage" tabindex="0" role="region" aria-label="赛车图集" aria-describedby="gesture">
   <div class="track"></div>
+  <svg id="instruments" role="img" aria-label="模拟赛车仪表"></svg>
+  <span id="arch-gear" aria-hidden="true">P</span>
   <div id="launch-captions" class="launch-captions" aria-hidden="true" hidden><span></span></div>
   <div id="empty-garage" class="empty-garage" hidden>
     <p>车库暂无车辆</p>
@@ -123,6 +125,11 @@ footer{border-top:1px solid #292b2e;padding-top:18px}footer p{color:#a5adb0;font
 <footer><p>续航、车锁与寻车，请在<span data-app-name>车辆APP</span>中查看。</p><a id="activate-button" class="primary" href="shortcuts://run-shortcut?name=Activate">Activate</a></footer>
 </div>
 <section id="intake-panel" class="intake" aria-labelledby="function-title" hidden>
+  <section id="info-picker" class="intake-form" hidden>
+    <p class="style-help">选择车辆，修改图片、名称或等级。</p>
+    <div class="drawer-cards" id="info-vehicles"></div>
+    <p id="info-status" role="status"></p>
+  </section>
   <section id="style-step" class="intake-form style-step" aria-labelledby="style-heading">
     <h2 id="style-heading" tabindex="-1">选择修图风格</h2>
     <p class="style-help">可多选。把提示词和原图一起发给支持图片编辑的 AI。</p>
@@ -158,6 +165,7 @@ footer{border-top:1px solid #292b2e;padding-top:18px}footer p{color:#a5adb0;font
       <img id="vehicle-preview" class="vehicle-preview" alt="待入库车辆预览" hidden>
       <span id="replace-image" class="replace-image" hidden>换一张</span>
     </label>
+    <button type="button" class="secondary" id="undo-photo" hidden>撤销换图</button>
     <div class="studio-outline-actions">
       <button type="button" class="secondary" id="studio-outline" aria-haspopup="dialog" disabled>圈选车身</button>
       <button type="button" class="secondary" id="studio-outline-reset" hidden>恢复自动</button>
@@ -230,6 +238,16 @@ footer{border-top:1px solid #292b2e;padding-top:18px}footer p{color:#a5adb0;font
       <label><input type="radio" name="theme" value="dark" checked>深色主题</label>
       <label><input type="radio" name="theme" value="light">浅色主题</label>
     </fieldset>
+    <fieldset class="meter-settings">
+      <legend>仪表风格</legend>
+      <div class="style-options">
+        <label><input type="radio" name="meter" value="twin"><span><svg viewBox="0 0 64 26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="18" cy="13" r="11"/><circle cx="46" cy="13" r="11"/><path d="m18 13-5-5m33 5 6-5"/></svg>双圆仪表</span></label>
+        <label><input type="radio" name="meter" value="bar"><span><svg viewBox="0 0 64 26" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 8h54M5 13h38M5 20h13m32 0h9"/><path stroke-dasharray="2 3" stroke-width="5" d="M5 5h54"/></svg>横向仪表</span></label>
+        <label><input type="radio" name="meter" value="arch" checked><span><svg viewBox="0 0 64 26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 24a22 22 0 0 1 44 0M32 23l9-12M15 23a17 17 0 0 1 34 0" stroke-dasharray="70 0 14 0 2 3"/></svg>环绕仪表</span></label>
+        <label><input type="radio" name="meter" value="off"><span><svg viewBox="0 0 64 26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="32" cy="13" r="11"/><path d="m24 5 16 16"/></svg>关闭仪表</span></label>
+      </div>
+      <p class="style-help">长按车图模拟加速，松手减速。仪表仅作展示，不读取真实车况。</p>
+    </fieldset>
     <label class="name-label" for="linked-app-name">链接App名称</label>
     <input class="vehicle-name" id="linked-app-name" maxlength="40" placeholder="车辆APP" autocomplete="off">
     <label class="settings-animation" for="startup-animation">
@@ -261,6 +279,10 @@ footer{border-top:1px solid #292b2e;padding-top:18px}footer p{color:#a5adb0;font
     <button class="drawer-card" type="button" data-panel="intake">
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4M12 17V3m-5 5 5-5 5 5"/></svg>
       <span>车辆入库</span>
+    </button>
+    <button class="drawer-card" type="button" data-panel="info">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7M9 15l1-4 9-9 3 3-9 9-4 1ZM17 4l3 3"/></svg>
+      <span>车辆信息修改</span>
     </button>
     <button class="drawer-card" type="button" data-panel="departure">
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5M12 16V3m-5 5 5-5 5 5"/></svg>
@@ -296,12 +318,13 @@ footer{border-top:1px solid #292b2e;padding-top:18px}footer p{color:#a5adb0;font
     <button type="button" class="primary" id="outline-apply" disabled>应用轮廓</button>
   </div>
 </dialog>
-<script src="activate.js?v=5" defer></script>
-<script src="settings.js?v=2" defer></script>
-<script src="garage.js?v=18" defer></script>
+<script src="dashboard.js?v=1" defer></script>
+<script src="activate.js?v=6" defer></script>
+<script src="garage.js?v=19" defer></script>
+<script src="settings.js?v=3" defer></script>
 <script src="studio.js?v=3.1" defer></script>
 <script src="studio-outline.js?v=1" defer></script>
-<script src="intake.js?v=9" defer></script><script>
+<script src="intake.js?v=10" defer></script><script>
 async function prepareGarage() {
   const status = document.getElementById('offline');
   try {
