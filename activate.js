@@ -13,7 +13,7 @@
     animation = null;
     running = false;
     captions.hidden = true;
-    text.textContent = '';
+    text.replaceChildren();
     button.removeAttribute('aria-disabled');
     button.removeAttribute('aria-busy');
   }
@@ -28,20 +28,20 @@
     captions.hidden = false;
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     try {
-      for (const message of messages) {
-        if (run !== current) return;
-        text.textContent = message;
-        const shift = reduceMotion ? 0 : 28;
-        animation = text.animate([
-          {opacity:0, transform:'translateY(' + shift + 'px)', offset:0},
-          {opacity:1, transform:'translateY(0)', offset:.25},
-          {opacity:1, transform:'translateY(-4px)', offset:.65},
-          {opacity:0, transform:'translateY(-' + shift + 'px)', offset:1}
-        ], {duration:1300, easing:'ease-in-out', fill:'forwards'});
-        await animation.finished;
-        animation.cancel();
-        animation = null;
-      }
+      text.replaceChildren(...messages.map(message => {
+        const line = document.createElement('span');
+        line.className = 'launch-line';
+        line.textContent = message;
+        return line;
+      }));
+      const frames = reduceMotion
+        ? [{opacity:0}, {opacity:1, offset:.2}, {opacity:1, offset:.7}, {opacity:0}]
+        : [
+            {transform:'translateY(' + captions.clientHeight + 'px)'},
+            {transform:'translateY(-' + text.scrollHeight + 'px)'}
+          ];
+      animation = text.animate(frames, {duration:3900, easing:'linear', fill:'forwards'});
+      await animation.finished;
       if (run !== current || document.visibilityState !== 'visible') return;
       reset();
       window.location.href = destination;

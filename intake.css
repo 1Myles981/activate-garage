@@ -217,7 +217,8 @@ html[data-theme="light"] .remove-button{background:#fff0ed;color:#9a3225}
 html[data-theme="light"] .vehicle-radar text{fill:#275a63}
 html[data-theme="light"] .vehicle-radar polygon[fill="none"],html[data-theme="light"] .vehicle-radar line{stroke:#a3c1c6}
 html[data-theme="light"] .vehicle-radar polygon[fill="#72e5e833"]{stroke:#13808a;fill:#13808a33}
-.launch-captions{position:absolute;left:5%;top:45%;z-index:4;display:grid;align-items:center;width:max-content;max-width:65%;height:96px;padding:0 12px;border-left:2px solid #72e5e8;overflow:hidden;pointer-events:none;color:#bdf8f7;font-size:clamp(.88rem,3.5vw,1.15rem);font-weight:550;letter-spacing:.12em;text-shadow:0 2px 9px #000,0 0 12px #000;background:linear-gradient(90deg,#000b,transparent)}
-.launch-captions span{display:block;opacity:0}
+.launch-captions{position:absolute;left:5%;top:45%;z-index:4;width:max-content;max-width:65%;height:96px;padding:0 12px;overflow:hidden;pointer-events:none;color:#bdf8f7;font-size:clamp(.88rem,3.5vw,1.15rem);font-weight:550;letter-spacing:.12em;text-shadow:0 2px 9px #000,0 0 12px #000;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 30%,#000 78%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 30%,#000 78%,transparent 100%)}
+.launch-captions>span{display:block;will-change:transform}
+.launch-captions .launch-line{display:block;line-height:32px;white-space:nowrap}
 #activate-button[aria-disabled="true"]{opacity:.7;cursor:wait}
 html[data-theme="light"] .launch-captions{color:#d1ffff}

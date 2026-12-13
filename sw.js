@@ -1,8 +1,8 @@
 // Change the cache version when updating the offline bundle.
-const cacheName = 'garage-offline-v27';
+const cacheName = 'garage-offline-v28';
 const models = ['car', 'renault', 'armor', 'ultimate', 'supreme'];
 const files = [
-  './', './activate.js?v=1', './settings.js?v=1', './garage.js?v=18', './studio.js?v=3.1', './studio-outline.js?v=1', './intake.js?v=9', './intake.css?v=11', './manifest.webmanifest', './icon.png',
+  './', './activate.js?v=2', './settings.js?v=1', './garage.js?v=18', './studio.js?v=3.1', './studio-outline.js?v=1', './intake.js?v=9', './intake.css?v=12', './manifest.webmanifest', './icon.png',
   ...models.map(model => './' + model + '.webp')
 ];
 const home = new URL('./', self.registration.scope);
