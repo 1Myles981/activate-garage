@@ -18,8 +18,12 @@
     button.removeAttribute('aria-busy');
   }
   button.addEventListener('click', async event => {
+    if (running) {
+      event.preventDefault();
+      return;
+    }
+    if (button.dataset.animation === 'false') return;
     event.preventDefault();
-    if (running) return;
     running = true;
     const current = ++run;
     const destination = button.href;

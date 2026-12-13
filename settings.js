@@ -3,13 +3,21 @@
   const key = 'garage-settings-v1';
   const form = document.getElementById('settings-form');
   const appName = document.getElementById('linked-app-name');
+  const startupAnimation = document.getElementById('startup-animation');
+  const shortcutName = document.getElementById('shortcut-name');
+  const activate = document.getElementById('activate-button');
   const status = document.getElementById('settings-status');
-  let settings = {theme:'dark', appName:'车辆APP'};
+  let settings = {theme:'dark', appName:'车辆APP', startupAnimation:true, shortcutName:'Activate'};
   function apply() {
     document.documentElement.dataset.theme = settings.theme;
     document.querySelector('meta[name="theme-color"]').content = settings.theme === 'light' ? '#ffffff' : '#000000';
     form.elements.theme.value = settings.theme;
     appName.value = settings.appName;
+    shortcutName.value = settings.shortcutName;
+    startupAnimation.checked = settings.startupAnimation;
+    activate.dataset.animation = String(settings.startupAnimation);
+    activate.textContent = settings.shortcutName;
+    activate.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent(settings.shortcutName);
     document.querySelectorAll('[data-app-name]').forEach(node => { node.textContent = settings.appName; });
   }
   function read() {
@@ -17,7 +25,9 @@
       const saved = JSON.parse(localStorage.getItem(key));
       settings = {
         theme:saved?.theme === 'light' ? 'light' : 'dark',
-        appName:typeof saved?.appName === 'string' ? saved.appName.trim().slice(0,40) || '车辆APP' : '车辆APP'
+        appName:typeof saved?.appName === 'string' ? saved.appName.trim().slice(0,40) || '车辆APP' : '车辆APP',
+        startupAnimation:saved?.startupAnimation !== false,
+        shortcutName:typeof saved?.shortcutName === 'string' ? saved.shortcutName.trim() || 'Activate' : 'Activate'
       };
     } catch { /* Use the default settings if local storage is unavailable. */ }
     apply();
@@ -31,6 +41,12 @@
     }
   }
   form.addEventListener('change', event => {
+    if (event.target === startupAnimation) {
+      settings.startupAnimation = startupAnimation.checked;
+      activate.dataset.animation = String(settings.startupAnimation);
+      save();
+      return;
+    }
     if (event.target.name !== 'theme') return;
     settings.theme = form.elements.theme.value;
     document.documentElement.dataset.theme = settings.theme;
@@ -40,6 +56,8 @@
   form.addEventListener('submit', event => {
     event.preventDefault();
     settings.appName = appName.value.trim() || '车辆APP';
+    settings.shortcutName = shortcutName.value.trim() || 'Activate';
+    settings.startupAnimation = startupAnimation.checked;
     apply();
     save();
   });

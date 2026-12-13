@@ -97,7 +97,7 @@ footer{border-top:1px solid #292b2e;padding-top:18px}footer p{color:#a5adb0;font
 #offline{font-size:.85rem;font-weight:400;color:#a5adb0;letter-spacing:0}
 #offline[data-ready]{color:#72e5e8}
 <!-- Intake and menu styles -->
-</style><link rel="stylesheet" href="intake.css?v=13"></head>
+</style><link rel="stylesheet" href="intake.css?v=14"></head>
 <body data-start-panel="intake"><main>
 <header>
   <div class="header-title">
@@ -233,6 +233,12 @@ footer{border-top:1px solid #292b2e;padding-top:18px}footer p{color:#a5adb0;font
     </fieldset>
     <label class="name-label" for="linked-app-name">链接App名称</label>
     <input class="vehicle-name" id="linked-app-name" maxlength="40" placeholder="车辆APP" autocomplete="off">
+    <label class="settings-animation" for="startup-animation">
+      <span>启动动画</span><input type="checkbox" id="startup-animation" role="switch" checked>
+    </label>
+    <label class="name-label" for="shortcut-name">快捷指令名称</label>
+    <input class="vehicle-name" id="shortcut-name" maxlength="80" placeholder="Activate" autocomplete="off">
+    <p class="style-help">填写手机中已有快捷指令的准确名称。</p>
     <button class="primary save-vehicle" type="submit">保存设置</button>
     <p id="settings-status" role="status"></p>
   </form>
@@ -291,8 +297,8 @@ footer{border-top:1px solid #292b2e;padding-top:18px}footer p{color:#a5adb0;font
     <button type="button" class="primary" id="outline-apply" disabled>应用轮廓</button>
   </div>
 </dialog>
-<script src="activate.js?v=4" defer></script>
-<script src="settings.js?v=1" defer></script>
+<script src="activate.js?v=5" defer></script>
+<script src="settings.js?v=2" defer></script>
 <script src="garage.js?v=18" defer></script>
 <script src="studio.js?v=3.1" defer></script>
 <script src="studio-outline.js?v=1" defer></script>
