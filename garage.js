@@ -62,7 +62,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const slides = [];
 const dots = [];
 
-function appendVehicle(key, name, source, local = false, grade = '') {
+function appendVehicle(key, name, source, local = false, grade = '', engine = 'v8') {
   const slide = document.createElement('div');
   slide.className = 'slide';
   const frame = document.createElement('div');
@@ -75,7 +75,7 @@ function appendVehicle(key, name, source, local = false, grade = '') {
   frame.append(poster);
   slide.append(frame);
   track.append(slide);
-  const vehicle = {key, name, source, slide, frame, local, grade};
+  const vehicle = {key, name, source, slide, frame, local, grade, engine:engineSound.normalize(engine)};
   slides.push(vehicle);
 
   const dot = document.createElement('button');
@@ -88,8 +88,8 @@ function appendVehicle(key, name, source, local = false, grade = '') {
 }
 
 function displayStoredCars(records, reveal = false) {
-  for (const {key, name, photo, grade} of records) {
-    appendVehicle(key, name, URL.createObjectURL(photo), true, grade);
+  for (const {key, name, photo, grade, engine} of records) {
+    appendVehicle(key, name, URL.createObjectURL(photo), true, grade, engine);
   }
   if (records.length) goTo(reveal ? slides.length - 1 : selected, false);
 }
@@ -186,6 +186,7 @@ function settle(index, animate) {
   selected = clampPage(index);
   const current = slides[selected];
   const empty = !current;
+  engineSound.select(current?.engine);
   renderVehicleRadar(current);
   emptyGarage.hidden = !empty;
   garageIntro.hidden = empty;

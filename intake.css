@@ -293,3 +293,17 @@ html[data-theme="light"] .settings-animation{background:#f3f7f8;border-color:#c0
 .stage:not([data-meter="off"]) #instruments{display:block}
 #arch-gear{z-index:2;pointer-events:none}
 .garage .stage .launch-line{text-shadow:0 1px 4px #000,0 0 8px #000,0 0 14px #000}
+
+.engine-picker{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px}
+.engine-select{position:relative;min-width:0}
+.engine-select select{appearance:none;-webkit-appearance:none;padding-right:30px;text-overflow:ellipsis;cursor:pointer}
+.engine-select svg{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:16px;pointer-events:none;color:#72e5e8}
+#engine-demo{display:flex;align-items:center;justify-content:center;gap:7px;color:#8bf2f2;border-color:#429aa3;background:#13292e}
+#engine-demo svg{width:20px;height:20px}
+#engine-demo[aria-pressed="false"] rect,#engine-demo[aria-pressed="true"] path,#engine-note:empty{display:none}
+#engine-demo[aria-pressed="true"]{color:#051315;background:#72e5e8}
+#engine-demo:disabled{opacity:.55;cursor:default}
+html[data-theme="light"] .engine-select svg{color:#09646d}
+html[data-theme="light"] #engine-demo{background:#def3f4;color:#09646d;border-color:#338b94}
+html[data-theme="light"] #engine-demo[aria-pressed="true"]{color:#fff;background:#12818b}
+@media(max-width:370px){#engine-demo{gap:4px;padding-inline:9px}.engine-picker{gap:6px}.engine-select select{padding-left:8px}}

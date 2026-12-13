@@ -17,6 +17,31 @@ const intakeForm = document.getElementById('intake-form');
 const vehicleImage = document.getElementById('vehicle-image');
 const vehicleName = document.getElementById('vehicle-name');
 const vehicleGrade = document.getElementById('vehicle-grade');
+const vehicleEngine = document.getElementById('vehicle-engine');
+const engineDemo = document.getElementById('engine-demo');
+const engineNote = document.getElementById('engine-note');
+const engineDemoText = engineDemo.querySelector('span');
+for (const {id,label} of engineSound.options) {
+  vehicleEngine.add(new Option(label,id,id==='v8',id==='v8'));
+}
+function syncDemo(playing) {
+  engineDemo.setAttribute('aria-pressed',String(playing));
+  engineDemoText.textContent = playing ? '停止' : '试听';
+}
+function cancelDemo() {
+  engineSound.stopPreview();
+  engineNote.textContent = '';
+}
+vehicleEngine.addEventListener('change',cancelDemo);
+engineDemo.addEventListener('click',()=>{
+  if (engineDemo.getAttribute('aria-pressed')==='true') return cancelDemo();
+  const message=engineSound.preview(vehicleEngine.value,blocked=>{
+    syncDemo(false);
+    if (blocked) engineNote.textContent='未能播放，请再次点击试听。';
+  });
+  engineNote.textContent=message;
+  syncDemo(!message);
+});
 const customGrade = document.getElementById('vehicle-grade-custom');
 vehicleGrade.addEventListener('change', () => {
   const custom = vehicleGrade.value === 'other';
@@ -51,6 +76,7 @@ const styleDirections = {
 let preferPreparedImage = false;
 
 function showIntakeStep(step, focus = false) {
+  cancelDemo();
   const showingStyles = step === 'styles';
   styleStep.hidden = !showingStyles;
   intakeForm.hidden = showingStyles;
@@ -135,6 +161,7 @@ pageBack.addEventListener('click', () => {
 });
 function openPanel(panel) {
   if (saving) return;
+  cancelDemo();
   if (activePanel === 'info' || panel === 'info') resetVehicleForm();
   activePanel = panel;
   infoPicker.hidden = panel !== 'info';
@@ -382,6 +409,7 @@ function updateSlide(vehicle, record) {
   }
   vehicle.name = record.name;
   vehicle.grade = record.grade;
+  vehicle.engine = engineSound.normalize(record.engine);
   const img = vehicle.frame.querySelector('img');
   img.alt = vehicle.name;
   img.src = vehicle.source;
@@ -406,6 +434,7 @@ async function saveInfo(vehicle, changes) {
 }
 
 function resetVehicleForm() {
+  cancelDemo();
   infoVehicle = null;
   selectionId++;
   clearPreview();
@@ -446,6 +475,8 @@ async function showInfoPicker() {
       text.textContent = vehicle.name;
       const grade = document.createElement('small');
       grade.textContent = vehicle.grade || (vehicle.local ? '本地车辆' : 'S级赛车');
+      const sound = engineSound.options.find(option=>option.id===vehicle.engine);
+      if (sound) grade.textContent += ' · ' + sound.label.split(' · ')[0];
       text.append(grade);
       button.append(thumb,text);
       button.onclick = () => editInfo(vehicle);
@@ -475,6 +506,7 @@ function editInfo(vehicle) {
   document.getElementById('back-to-style').hidden = true;
   vehicleImage.required = false;
   vehicleName.value = vehicle.name;
+  vehicleEngine.value = vehicle.engine;
   vehicleName.required = true;
   vehicleName.placeholder = '请输入车辆名称';
   intakeForm.querySelector('.name-label span').hidden = true;
@@ -664,12 +696,14 @@ intakeForm.addEventListener('submit', async event => {
   const grade = vehicleGrade.value === 'other' ? customGrade.value.trim() : vehicleGrade.value;
   if (target && !name) return showStatus('请填写车辆名称。',true);
   if (!grade) return showStatus('请填写车辆等级。',true);
-  const car = {name:name || selection.defaultName,grade};
+  cancelDemo();
+  const car = {name:name || selection.defaultName,grade,engine:engineSound.normalize(vehicleEngine.value)};
   if (selection?.photo) car.photo = selection.photo;
   saving = true;
   vehicleImage.disabled = true;
   vehicleName.disabled = true;
   vehicleGrade.disabled = true;
+  vehicleEngine.disabled = engineDemo.disabled = true;
   customGrade.disabled = true;
   studioControls.disabled = true;
   outlineButton.disabled = true;
@@ -700,6 +734,7 @@ intakeForm.addEventListener('submit', async event => {
     vehicleImage.disabled = false;
     vehicleName.disabled = false;
     vehicleGrade.disabled = false;
+    vehicleEngine.disabled = engineDemo.disabled = false;
     customGrade.disabled = vehicleGrade.value !== 'other';
     studioControls.disabled = false;
     outlineButton.disabled = !selection;

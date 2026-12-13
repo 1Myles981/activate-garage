@@ -96,7 +96,7 @@ footer{border-top:1px solid #292b2e;padding-top:18px}footer p{color:#a5adb0;font
 #offline{font-size:.85rem;font-weight:400;color:#a5adb0;letter-spacing:0}
 #offline[data-ready]{color:#72e5e8}
 <!-- Intake and menu styles -->
-</style><link rel="stylesheet" href="intake.css?v=15"></head>
+</style><link rel="stylesheet" href="intake.css?v=16"></head>
 <body><main>
 <header>
   <div class="header-title">
@@ -199,6 +199,20 @@ footer{border-top:1px solid #292b2e;padding-top:18px}footer p{color:#a5adb0;font
       <option value="other">其他（手动输入）</option>
     </select>
     <input class="vehicle-name custom-grade" id="vehicle-grade-custom" type="text" maxlength="24" aria-label="手动输入车辆等级" placeholder="请输入车辆等级" hidden disabled>
+    <label class="name-label" for="vehicle-engine">发动机声浪</label>
+    <div class="engine-picker">
+      <div class="engine-select">
+        <select class="vehicle-name" id="vehicle-engine"></select>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+      </div>
+      <button class="secondary" id="engine-demo" type="button" aria-pressed="false">
+        <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M2 9v4m4-8v12m5-15v18m5-14v10m4-7v4"/>
+          <rect x="5" y="5" width="12" height="12" rx="2" fill="currentColor"/>
+        </svg><span>试听</span>
+      </button>
+    </div>
+    <p id="engine-note" class="style-help" role="status"></p>
     <button class="primary save-vehicle" id="save-vehicle" type="submit" disabled>加入车库</button>
     <p class="intake-note">图片在本机处理并保存。</p>
     <p id="intake-status" class="intake-status" role="status"></p>
@@ -322,14 +336,14 @@ footer{border-top:1px solid #292b2e;padding-top:18px}footer p{color:#a5adb0;font
     <button type="button" class="primary" id="outline-apply" disabled>应用轮廓</button>
   </div>
 </dialog>
-<script src="engine.js?v=1" defer></script>
-<script src="dashboard.js?v=2" defer></script>
+<script src="engine.js?v=2" defer></script>
+<script src="dashboard.js?v=3" defer></script>
 <script src="activate.js?v=6" defer></script>
-<script src="garage.js?v=20" defer></script>
+<script src="garage.js?v=21" defer></script>
 <script src="settings.js?v=4" defer></script>
 <script src="studio.js?v=3.1" defer></script>
 <script src="studio-outline.js?v=1" defer></script>
-<script src="intake.js?v=10" defer></script><script>
+<script src="intake.js?v=11" defer></script><script>
 async function prepareGarage() {
   const status = document.getElementById('offline');
   try {
