@@ -307,3 +307,9 @@ html[data-theme="light"] .engine-select svg{color:#09646d}
 html[data-theme="light"] #engine-demo{background:#def3f4;color:#09646d;border-color:#338b94}
 html[data-theme="light"] #engine-demo[aria-pressed="true"]{color:#fff;background:#12818b}
 @media(max-width:370px){#engine-demo{gap:4px;padding-inline:9px}.engine-picker{gap:6px}.engine-select select{padding-left:8px}}
+
+#vehicle-meter legend{font-size:1rem;font-weight:600;margin-bottom:8px}
+#vehicle-meter .meter-inherit{grid-column:1/-1}
+#vehicle-meter .style-options span{height:100%;padding:8px;line-height:1.35}
+#vehicle-meter .style-options svg{height:23px}
+#vehicle-meter:disabled{opacity:.65}

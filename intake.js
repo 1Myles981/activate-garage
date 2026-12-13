@@ -18,6 +18,16 @@ const vehicleImage = document.getElementById('vehicle-image');
 const vehicleName = document.getElementById('vehicle-name');
 const vehicleGrade = document.getElementById('vehicle-grade');
 const vehicleEngine = document.getElementById('vehicle-engine');
+const meterField = document.getElementById('vehicle-meter');
+// Reuse the four illustrated styles while keeping the form's radios independent.
+for (const original of document.querySelectorAll('#settings-form .meter-settings .style-options label')) {
+  const label = original.cloneNode(true);
+  const radio = label.querySelector('input');
+  radio.name = 'vehicleMeter';
+  radio.defaultChecked = radio.checked = false;
+  meterField.querySelector('.style-options').append(label);
+}
+const vehicleMeter = intakeForm.elements.namedItem('vehicleMeter');
 const engineDemo = document.getElementById('engine-demo');
 const engineNote = document.getElementById('engine-note');
 const engineDemoText = engineDemo.querySelector('span');
@@ -410,6 +420,7 @@ function updateSlide(vehicle, record) {
   vehicle.name = record.name;
   vehicle.grade = record.grade;
   vehicle.engine = engineSound.normalize(record.engine);
+  vehicle.meter = normalizeVehicleMeter(record.meter);
   const img = vehicle.frame.querySelector('img');
   img.alt = vehicle.name;
   img.src = vehicle.source;
@@ -477,6 +488,7 @@ async function showInfoPicker() {
       grade.textContent = vehicle.grade || (vehicle.local ? '本地车辆' : 'S级赛车');
       const sound = engineSound.options.find(option=>option.id===vehicle.engine);
       if (sound) grade.textContent += ' · ' + sound.label.split(' · ')[0];
+      grade.textContent += ' · ' + (vehicle.meter === 'default' ? '跟随默认' : meterLabels.get(vehicle.meter));
       text.append(grade);
       button.append(thumb,text);
       button.onclick = () => editInfo(vehicle);
@@ -507,6 +519,7 @@ function editInfo(vehicle) {
   vehicleImage.required = false;
   vehicleName.value = vehicle.name;
   vehicleEngine.value = vehicle.engine;
+  vehicleMeter.value = normalizeVehicleMeter(vehicle.meter);
   vehicleName.required = true;
   vehicleName.placeholder = '请输入车辆名称';
   intakeForm.querySelector('.name-label span').hidden = true;
@@ -697,13 +710,17 @@ intakeForm.addEventListener('submit', async event => {
   if (target && !name) return showStatus('请填写车辆名称。',true);
   if (!grade) return showStatus('请填写车辆等级。',true);
   cancelDemo();
-  const car = {name:name || selection.defaultName,grade,engine:engineSound.normalize(vehicleEngine.value)};
+  const car = {
+    name:name || selection.defaultName, grade,
+    engine:engineSound.normalize(vehicleEngine.value),
+    meter:normalizeVehicleMeter(vehicleMeter.value)
+  };
   if (selection?.photo) car.photo = selection.photo;
   saving = true;
   vehicleImage.disabled = true;
   vehicleName.disabled = true;
   vehicleGrade.disabled = true;
-  vehicleEngine.disabled = engineDemo.disabled = true;
+  meterField.disabled = vehicleEngine.disabled = engineDemo.disabled = true;
   customGrade.disabled = true;
   studioControls.disabled = true;
   outlineButton.disabled = true;
@@ -734,7 +751,7 @@ intakeForm.addEventListener('submit', async event => {
     vehicleImage.disabled = false;
     vehicleName.disabled = false;
     vehicleGrade.disabled = false;
-    vehicleEngine.disabled = engineDemo.disabled = false;
+    meterField.disabled = vehicleEngine.disabled = engineDemo.disabled = false;
     customGrade.disabled = vehicleGrade.value !== 'other';
     studioControls.disabled = false;
     outlineButton.disabled = !selection;

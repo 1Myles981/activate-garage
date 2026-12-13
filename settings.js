@@ -13,8 +13,7 @@
     document.documentElement.dataset.theme = settings.theme;
     document.querySelector('meta[name="theme-color"]').content = settings.theme === 'light' ? '#ffffff' : '#000000';
     form.elements.meter.value = settings.meter;
-    instruments.choose(settings.meter);
-    updateGesture();
+    setDefaultMeter(settings.meter);
     form.elements.theme.value = settings.theme;
     appName.value = settings.appName;
     shortcutName.value = settings.shortcutName;
@@ -30,7 +29,7 @@
     try {
       const saved = JSON.parse(localStorage.getItem(key));
       settings = {
-        meter:['arch','twin','bar','off'].includes(saved?.meter) ? saved.meter : 'arch',
+        meter:meterLabels.has(saved?.meter) ? saved.meter : 'arch',
         theme:saved?.theme === 'light' ? 'light' : 'dark',
         appName:typeof saved?.appName === 'string' ? saved.appName.trim().slice(0,40) || '车辆APP' : '车辆APP',
         engineSound:saved?.engineSound !== false,
@@ -51,8 +50,7 @@
   form.addEventListener('change', event => {
     if (event.target.name === "meter") {
       settings.meter = event.target.value;
-      instruments.choose(settings.meter);
-      updateGesture();
+      setDefaultMeter(settings.meter);
       save();
       return;
     }

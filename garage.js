@@ -62,7 +62,22 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const slides = [];
 const dots = [];
 
-function appendVehicle(key, name, source, local = false, grade = '', engine = 'v8') {
+// A missing meter on older vehicles keeps following the user's existing preference.
+const meterLabels = new Map(Array.from(document.querySelectorAll('#settings-form input[name="meter"]'),
+  input => [input.value, input.closest('label').textContent.trim()]));
+const normalizeVehicleMeter = value => meterLabels.has(value) ? value : 'default';
+let defaultMeter = 'arch';
+function effectiveMeter(vehicle) {
+  return meterLabels.has(vehicle?.meter) ? vehicle.meter : defaultMeter;
+}
+function setDefaultMeter(value) {
+  defaultMeter = meterLabels.has(value) ? value : 'arch';
+  document.getElementById('meter-inherit-label').textContent = '跟随默认（' + meterLabels.get(defaultMeter) + '）';
+  instruments.choose(effectiveMeter(slides[selected]));
+  updateGesture();
+}
+
+function appendVehicle(key, name, source, local = false, grade = '', engine = 'v8', meter = 'default') {
   const slide = document.createElement('div');
   slide.className = 'slide';
   const frame = document.createElement('div');
@@ -75,7 +90,7 @@ function appendVehicle(key, name, source, local = false, grade = '', engine = 'v
   frame.append(poster);
   slide.append(frame);
   track.append(slide);
-  const vehicle = {key, name, source, slide, frame, local, grade, engine:engineSound.normalize(engine)};
+  const vehicle = {key, name, source, slide, frame, local, grade, engine:engineSound.normalize(engine), meter:normalizeVehicleMeter(meter)};
   slides.push(vehicle);
 
   const dot = document.createElement('button');
@@ -88,8 +103,8 @@ function appendVehicle(key, name, source, local = false, grade = '', engine = 'v
 }
 
 function displayStoredCars(records, reveal = false) {
-  for (const {key, name, photo, grade, engine} of records) {
-    appendVehicle(key, name, URL.createObjectURL(photo), true, grade, engine);
+  for (const {key, name, photo, grade, engine, meter} of records) {
+    appendVehicle(key, name, URL.createObjectURL(photo), true, grade, engine, meter);
   }
   if (records.length) goTo(reveal ? slides.length - 1 : selected, false);
 }
@@ -187,6 +202,11 @@ function settle(index, animate) {
   const current = slides[selected];
   const empty = !current;
   engineSound.select(current?.engine);
+  const nextMeter = effectiveMeter(current);
+  if (animate && !empty && !reduced.matches && stage.dataset.meter !== nextMeter && nextMeter !== 'off') {
+    document.getElementById('instruments').animate([{opacity:0},{opacity:1}],{duration:duration,easing:'ease-out'});
+  }
+  instruments.choose(nextMeter);
   renderVehicleRadar(current);
   emptyGarage.hidden = !empty;
   garageIntro.hidden = empty;
