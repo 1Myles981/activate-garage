@@ -5,12 +5,12 @@
   const text = captions.querySelector('span');
   const messages = ['燃油加满', '发动机预热', '启动成功'];
   let running = false;
-  let animation = null;
+  let animations = [];
   let run = 0;
   function reset() {
     run++;
-    animation?.cancel();
-    animation = null;
+    animations.forEach(animation => animation.cancel());
+    animations = [];
     running = false;
     captions.hidden = true;
     text.replaceChildren();
@@ -34,14 +34,20 @@
         line.textContent = message;
         return line;
       }));
-      const frames = reduceMotion
-        ? [{opacity:0}, {opacity:1, offset:.2}, {opacity:1, offset:.7}, {opacity:0}]
-        : [
-            {transform:'translateY(' + captions.clientHeight + 'px)'},
-            {transform:'translateY(-' + text.scrollHeight + 'px)'}
-          ];
-      animation = text.animate(frames, {duration:3900, easing:'linear', fill:'forwards'});
-      await animation.finished;
+      animations = [...text.children].map((line, index) => {
+        const frames = reduceMotion
+          ? [{opacity:0}, {opacity:1, offset:.18}, {opacity:1, offset:.65}, {opacity:0}]
+          : [
+              {opacity:0, transform:'translateY(112px)', offset:0},
+              {opacity:1, transform:'translateY(86.08px)', offset:.18},
+              {opacity:1, transform:'translateY(18.4px)', offset:.65},
+              {opacity:0, transform:'translateY(-32px)', offset:1}
+            ];
+        return line.animate(frames, {
+          duration:3000, delay:index * 600, easing:'linear', fill:'both'
+        });
+      });
+      await Promise.all(animations.map(animation => animation.finished));
       if (run !== current || document.visibilityState !== 'visible') return;
       reset();
       window.location.href = destination;
