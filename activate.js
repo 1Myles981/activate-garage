@@ -26,7 +26,6 @@
     button.setAttribute('aria-disabled', 'true');
     button.setAttribute('aria-busy', 'true');
     captions.hidden = false;
-    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     try {
       text.replaceChildren(...messages.map(message => {
         const line = document.createElement('span');
@@ -35,9 +34,7 @@
         return line;
       }));
       animations = [...text.children].map((line, index) => {
-        const frames = reduceMotion
-          ? [{opacity:0}, {opacity:1, offset:.18}, {opacity:1, offset:.65}, {opacity:0}]
-          : [
+        const frames = [
               {opacity:0, transform:'translateY(112px)', offset:0},
               {opacity:1, transform:'translateY(86.08px)', offset:.18},
               {opacity:1, transform:'translateY(18.4px)', offset:.65},
