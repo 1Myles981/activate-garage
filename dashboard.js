@@ -85,6 +85,7 @@ const instruments = (() => {
   function paint(v) {
     level=Math.max(0,Math.min(1,v));
     surface.style.setProperty('--power',level.toFixed(3));
+    windTunnel.power(level);
     if(!style||style==='off')return;
     const rpm=revs(level);
     speed.textContent=Math.round(level*300);
@@ -134,5 +135,5 @@ const instruments = (() => {
     raf=requestAnimationFrame(tick);
   }
   return {choose,reset,hold(){run('hold')},release(){if(phase==='hold')run('release')},
-    launch(){if(!host.hasAttribute('hidden'))run('launch')},enabled:()=>style!=='off'};
+    launch(){if(!host.hasAttribute('hidden'))run('launch')},enabled:()=>style!=='off' || windTunnel.enabled()};
 })();

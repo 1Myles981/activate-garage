@@ -201,6 +201,7 @@ function settle(index, animate) {
   selected = clampPage(index);
   const current = slides[selected];
   const empty = !current;
+  windTunnel.select(current);
   engineSound.select(current?.engine);
   const nextMeter = effectiveMeter(current);
   if (animate && !empty && !reduced.matches && stage.dataset.meter !== nextMeter && nextMeter !== 'off') {

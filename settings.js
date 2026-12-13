@@ -4,11 +4,12 @@
   const form = document.getElementById('settings-form');
   const appName = document.getElementById('linked-app-name');
   const startupAnimation = document.getElementById('startup-animation');
+  const windToggle = document.getElementById('wind-effect');
   const engineToggle = document.getElementById('engine-sound');
   const shortcutName = document.getElementById('shortcut-name');
   const activate = document.getElementById('activate-button');
   const status = document.getElementById('settings-status');
-  let settings = {meter:'arch',theme:'dark', appName:'车辆APP', startupAnimation:true, engineSound:true, shortcutName:'Activate'};
+  let settings = {meter:'arch',theme:'dark', appName:'车辆APP', startupAnimation:true, wind:true, engineSound:true, shortcutName:'Activate'};
   function apply() {
     document.documentElement.dataset.theme = settings.theme;
     document.querySelector('meta[name="theme-color"]').content = settings.theme === 'light' ? '#ffffff' : '#000000';
@@ -18,6 +19,9 @@
     appName.value = settings.appName;
     shortcutName.value = settings.shortcutName;
     startupAnimation.checked = settings.startupAnimation;
+    windToggle.checked = settings.wind;
+    windTunnel.enable(settings.wind);
+    updateGesture();
     engineToggle.checked = settings.engineSound;
     engineSound.enable(settings.engineSound);
     activate.dataset.animation = String(settings.startupAnimation);
@@ -32,6 +36,7 @@
         meter:meterLabels.has(saved?.meter) ? saved.meter : 'arch',
         theme:saved?.theme === 'light' ? 'light' : 'dark',
         appName:typeof saved?.appName === 'string' ? saved.appName.trim().slice(0,40) || '车辆APP' : '车辆APP',
+        wind:saved?.wind !== false,
         engineSound:saved?.engineSound !== false,
         startupAnimation:saved?.startupAnimation !== false,
         shortcutName:typeof saved?.shortcutName === 'string' ? saved.shortcutName.trim() || 'Activate' : 'Activate'
@@ -51,6 +56,13 @@
     if (event.target.name === "meter") {
       settings.meter = event.target.value;
       setDefaultMeter(settings.meter);
+      save();
+      return;
+    }
+    if (event.target === windToggle) {
+      settings.wind = windToggle.checked;
+      windTunnel.enable(settings.wind);
+      updateGesture();
       save();
       return;
     }
@@ -75,6 +87,7 @@
   });
   form.addEventListener('submit', event => {
     event.preventDefault();
+    settings.wind = windToggle.checked;
     settings.appName = appName.value.trim() || '车辆APP';
     settings.engineSound = engineToggle.checked;
     settings.shortcutName = shortcutName.value.trim() || 'Activate';
