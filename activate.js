@@ -83,7 +83,7 @@ const launchSequence = (() => {
     }
   });
   window.addEventListener('pagehide', reset);
-  window.addEventListener('pageshow', reset);
+  window.addEventListener('pageshow', event => { if (event.persisted) reset(); });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) reset();
   });

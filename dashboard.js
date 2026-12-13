@@ -125,10 +125,16 @@ const instruments = (() => {
     const start=performance.now();
     trajectory=time=>speedAt(Math.max(0,Math.min(duration,time-start)));
     function tick(time) {
-      paint(trajectory(time));
-      if (time-start>=duration) {
-        if (mode!=='hold') reset();
-        return;
+      // Keep the stream moving at the limiter without repainting gauge text.
+      if(mode==='hold' && time-start>=duration && level===1){
+        if(!windTunnel.enabled())return;
+        windTunnel.power(1,time);
+      } else {
+        paint(trajectory(time));
+        if(time-start>=duration && mode!=='hold'){
+          reset();
+          return;
+        }
       }
       raf=requestAnimationFrame(tick);
     }

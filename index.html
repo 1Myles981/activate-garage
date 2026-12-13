@@ -25,6 +25,7 @@ h1[data-local]{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clam
 .frame{width:100%;width:min(100cqw,163.65cqh);max-height:100%;aspect-ratio:851/520;position:relative;will-change:transform}
 .frame img{width:100%;height:100%;object-fit:contain;display:block;position:absolute;inset:0;pointer-events:none}
 .stage[data-wind] .frame img{transform:scale(calc(1 - var(--power)*.075))}
+.frame .wind-streams{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:3;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 93%,transparent)}
 .stage:focus-visible{outline:2px solid #65e5e8}
 .paging{
   display:grid;grid-template-columns:minmax(0,1fr);place-items:center;width:100%;
@@ -277,7 +278,7 @@ footer{border-top:1px solid #292b2e;padding-top:18px}footer p{color:#a5adb0;font
     <label class="settings-animation" for="wind-effect">
       <span>风洞气流</span><input type="checkbox" id="wind-effect" role="switch" checked>
     </label>
-    <p class="style-help">长按加速或启动时，气流沿车身掠过，速度越快越明显。开启系统「减少动态效果」时暂停显示。</p>
+    <p class="style-help">长按加速或启动时，气流沿车身掠过，速度越快越明显。可单独开关，不影响仪表和声浪。</p>
     <label class="settings-animation" for="engine-sound">
       <span>发动机音效</span><input type="checkbox" id="engine-sound" role="switch" checked>
     </label>
@@ -348,11 +349,11 @@ footer{border-top:1px solid #292b2e;padding-top:18px}footer p{color:#a5adb0;font
   </div>
 </dialog>
 <script src="engine.js?v=3" defer></script>
-<script src="wind.js?v=1" defer></script>
-<script src="dashboard.js?v=4" defer></script>
-<script src="activate.js?v=6" defer></script>
+<script src="wind.js?v=2" defer></script>
+<script src="dashboard.js?v=5" defer></script>
+<script src="activate.js?v=7" defer></script>
 <script src="garage.js?v=23" defer></script>
-<script src="settings.js?v=6" defer></script>
+<script src="settings.js?v=7" defer></script>
 <script src="studio.js?v=3.1" defer></script>
 <script src="studio-outline.js?v=1" defer></script>
 <script src="intake.js?v=12" defer></script><script>

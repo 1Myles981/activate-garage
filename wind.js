@@ -80,31 +80,39 @@ const windTunnel = (() => {
     return b+u*(m+u*(3*(c-b)-2*m-n+u*(2*(b-c)+m+n)));
   }
 
-  const layer=document.createElement('canvas');
-  layer.setAttribute('aria-hidden','true');
-  layer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
-  const g=layer.getContext('2d');
-  let car, source, speed=0, active=true, raf=0, last=0, travel=0, paths;
-  const motion=matchMedia('(prefers-reduced-motion: reduce)');
-  const enabled=()=>active && !motion.matches && !!g;
+  // The visible layer is SVG, like the gauges. Canvas is optional and used
+  // only for estimating the outline of a user-supplied photo.
+  const svg=(tag,parent,attrs)=>{
+    const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);
+    if(parent)parent.append(node);
+    return node;
+  };
+  const layer=svg('svg',null,{viewBox:'0 0 1000 611',preserveAspectRatio:'none',
+    'aria-hidden':'true',focusable:'false',class:'wind-streams'});
+  const stage=document.getElementById('stage');
+  let car, source, active=false, last=0, travel=0, paths;
+  const enabled=()=>active;
   function clear(){
-    cancelAnimationFrame(raf);
-    raf=0;last=0;
+    last=0;
     layer.remove();
   }
   function select(vehicle) {
     if(vehicle===car && source===vehicle?.source)return;
     clear();
-    car=vehicle;source=vehicle?.source;paths=null;speed=0;
+    car=vehicle;source=vehicle?.source;paths=null;
   }
   function prepare(img){
     let shape=outlines[car.key];
     if(car.local || source.startsWith('blob:') || !shape){
-      const entry=cache.get(img);
-      if(entry?.source===source)shape=entry.shape;
+      if(!img.complete || !img.naturalWidth)shape=outlines.ultimate;
       else {
-        try {shape=trace(img);} catch {shape=outlines.ultimate;}
-        cache.set(img,{source,shape});
+        const entry=cache.get(img);
+        if(entry?.source===source)shape=entry.shape;
+        else {
+          try {shape=trace(img);} catch {shape=outlines.ultimate;}
+          cache.set(img,{source,shape});
+        }
       }
     }
     const [roof,side,base,drag,hue,reverse]=shape;
@@ -136,109 +144,80 @@ const windTunnel = (() => {
     return {lanes,drag,hue,reverse};
   }
 
-  let fade;
-  function draw(time){
-    raf=0;
-    if(!enabled() || !car || speed<=0 || document.hidden)return clear();
-    const img=car.frame.querySelector('img');
-    if(!img.complete || !img.naturalWidth){
-      if(!img.complete)raf=requestAnimationFrame(draw);
+  function build(img) {
+    const profile=prepare(img);
+    const {lanes,hue,reverse}=profile;
+    layer.replaceChildren();
+    const defs=svg('defs',layer,{});
+    const root=svg('g',layer,{'stroke-linecap':'round','stroke-linejoin':'round',
+      fill:'none',transform:reverse?'translate(1000 0) scale(-1 1)':'translate(0 0)'});
+    const body=svg('g',root,{});
+    for(const [index,lane] of lanes.entries()){
+      const {kind,y,seed}=lane;
+      const wake=kind===3;
+      const start=wake?Math.round(70+seed*12):0;
+      let d='M'+start*10+' '+y[start].toFixed(1);
+      for(let i=start+1;i<=100;i++)d+=' L'+(i*10)+' '+y[i].toFixed(1);
+      const group=svg('g',body,{stroke:hue});
+      // Keep an independent, solid-color trace visible even during a repaint
+      // of the moving gradients on mobile browsers.
+      if(!wake)svg('path',group,{d,'stroke-width':2.3,opacity:.46});
+      const id='air-ribbon-'+index;
+      const gradient=svg('linearGradient',defs,{id,gradientUnits:'userSpaceOnUse',
+        spreadMethod:'repeat',x1:0,x2:620,y1:0,y2:0});
+      for(const [offset,color,opacity] of [[0,hue,0],[.13,hue,0],[.6,hue,.48],
+          [.86,hue,1],[.94,'#f2ffff',1],[1,hue,0]]){
+        svg('stop',gradient,{offset,'stop-color':color,'stop-opacity':opacity});
+      }
+      const stroke='url(#'+id+')';
+      svg('path',group,{d,stroke,'stroke-width':18,opacity:.11});
+      svg('path',group,{d,stroke,'stroke-width':7,opacity:.29});
+      svg('path',group,{d,stroke,'stroke-width':wake?3.4:3});
+      const glint=svg('path',group,{d,stroke:'#eaffff','stroke-width':1.9,opacity:.92});
+      Object.assign(lane,{group,gradient,glint});
+    }
+    return {...profile,body,ready:img.complete && !!img.naturalWidth};
+  }
+
+  function power(speed,time=performance.now()){
+    if(!active || !car || speed<.002 || document.hidden){
+      if(layer.parentNode)clear();
       return;
     }
-    if(!paths)paths=prepare(img);
-    if(!layer.parentNode){
-      const width=Math.min(1250,Math.max(620,Math.round(car.frame.clientWidth*Math.min(3,devicePixelRatio))));
-      layer.width=width;layer.height=Math.round(width*.611);
-      car.frame.append(layer);
-      g.setTransform(width/1000,0,0,width/1000,0,0);
-      fade=g.createLinearGradient(0,0,1000,0);
-      fade.addColorStop(0,'transparent');
-      fade.addColorStop(.09,'#000');
-      fade.addColorStop(.925,'#000');
-      fade.addColorStop(1,'transparent');
-    }
-    const {lanes,drag,hue,reverse}=paths;
-    travel+=Math.min(50,last?time-last:0)*(.11+1.54*speed);
+    const img=car.frame.querySelector('img');
+    if(!paths || (!paths.ready && img.complete && img.naturalWidth))paths=build(img);
+    if(layer.parentNode!==car.frame)car.frame.append(layer);
+    const {body,lanes,drag}=paths;
+    const dt=last?Math.max(0,Math.min(80,time-last)):0;
+    travel+=dt*(.14+1.36*speed);
     last=time;
-    const unit=layer.width/1000;
-    g.setTransform(reverse?-unit:unit,0,0,unit,reverse?layer.width:0,0);
-    g.clearRect(0,0,1000,613);
-    g.globalCompositeOperation='lighter';
-    g.lineCap='round';g.lineJoin='round';
-    const power=Math.sqrt(speed),scale=1-.075*speed;
-    const stroke=(width,color,alpha)=>{
-      g.globalAlpha=clamp(alpha);g.strokeStyle=color;g.lineWidth=width;g.stroke();
-    };
-    for(let i=0;i<lanes.length;i++){
-      const {y,kind,seed,rate,factor}=lanes[i];
+    const scale=1-.075*speed;
+    body.setAttribute('transform','translate(0 '+(305*(1-scale))+') scale(1 '+scale+')');
+    const strength=clamp(Math.sqrt(speed)*1.5);
+    for(const lane of lanes){
+      const {group,gradient,glint,rate,seed,kind,factor}=lane;
       const wake=kind===3;
-      const alpha=factor*power*clamp((speed-(wake ? .36 : 0)-.34*(1-factor))*3.2);
-      if(alpha<=0)continue;
+      const onset=wake ? .28+seed*.22 : (1-factor)*.17;
+      const alpha=factor*strength*clamp((speed-onset)/(wake ? .32 : .065));
+      group.setAttribute('opacity',alpha.toFixed(3));
+      if(!alpha)continue;
       const phase=travel*rate;
-      const wave=(x)=>{
-        const pos=clamp(x/1000)*100;
-        const k=Math.min(99,pos|0);
-        const aft=clamp((x-690)/310);
-        const swirl=(wake?29:12)*drag*aft*aft*speed;
-        const a=(x-phase*.78)*.019+seed*16;
-        return 305+(mix(y[k],y[k+1],pos-k)-305)*scale+
-          Math.sin(a*.42)*(1.8+speed*2)+swirl*(Math.sin(a)+.34*Math.sin(a*2.4));
-      };
-      const start=wake?695+seed*126:0;
-      // A fine continuous tracer underneath the moving, tapered streaks.
-      if(!wake){
-        g.beginPath();
-        for(let x=0;x<=1000;x+=10)g.lineTo(x,wave(x));
-        stroke(8,hue,alpha*.052);
-        stroke(1.6,hue,alpha*.32);
-      }
-      const period=wake?345:690+seed*235;
-      const length=(wake?55:94)+(wake?149:355)*speed;
-      for(let head=start+((phase+seed*period)%period);head-length<1000;head+=period){
-        const tail=head-length;
-        const left=Math.max(start,tail),right=Math.min(1000,head);
-        if(left>=right)continue;
-        const fade=clamp((head-start)/(wake?96:150));
-        g.beginPath();
-        for(let x=left;x<right;x+=8)g.lineTo(x,wave(x));
-        g.lineTo(right,wave(right));
-        const ink=g.createLinearGradient(tail,0,head,0);
-        ink.addColorStop(0,hue+'00');ink.addColorStop(.52,hue+'70');
-        ink.addColorStop(.84,hue);ink.addColorStop(.954,'#f0ffff');ink.addColorStop(1,hue+'00');
-        const a=alpha*fade;
-        stroke(15,ink,.085*a);stroke(6,ink,.20*a);
-        stroke(1.4+1.2*speed,ink,.99*a);
-        // Faster tracer filaments in the shear layer.
-        if(speed>.38 && !wake){
-          const x=head-length*.12;
-          g.globalAlpha=clamp(a*(speed-.38)*1.38);
-          g.strokeStyle='#e6ffff';
-          g.lineWidth=1.7;
-          g.beginPath();
-          const dy=seed*19-10;
-          for(let j=0;j<=4;j++)g.lineTo(x+j*7,wave(x+j*7)+dy);
-          g.stroke();
-        }
-      }
+      const period=(wake?230:470)+seed*155;
+      const head=(phase+seed*period)%period;
+      gradient.setAttribute('gradientTransform','translate('+(head-period).toFixed(1)+' 0) scale('+
+        (period/620).toFixed(4)+' 1)');
+      glint.setAttribute('stroke-dasharray',(7+53*speed)+' '+(period-7-53*speed));
+      glint.setAttribute('stroke-dashoffset',(-head).toFixed(1));
+      const sway=Math.sin(phase*.015+seed*28)*speed*(wake?drag*15:2.4);
+      group.setAttribute('transform','translate(0 '+sway.toFixed(2)+')');
     }
-    g.globalCompositeOperation='destination-in';
-    g.globalAlpha=1;
-    g.fillStyle=fade;
-    g.fillRect(0,0,1000,613);
-    raf=requestAnimationFrame(draw);
   }
-  function power(value){
-    speed=value;
-    if(!enabled() || !car || speed<.005 || document.hidden) {
-      if(raf || layer.parentNode)clear();
-    } else if(!raf)raf=requestAnimationFrame(draw);
+  function enable(on){
+    active=!!on;
+    stage.toggleAttribute('data-wind',active);
+    if(!active)clear();
   }
-  function refresh(){
-    document.getElementById('stage').toggleAttribute('data-wind',enabled());
-    power(speed);
-  }
-  motion.addEventListener?.('change',refresh);
-  document.addEventListener('visibilitychange',refresh);
   window.addEventListener('pagehide',clear);
-  return {select,power,enabled,enable(on){active=on;refresh();}};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});
+  return {select,power,enabled,enable};
 })();

@@ -9,7 +9,7 @@
   const shortcutName = document.getElementById('shortcut-name');
   const activate = document.getElementById('activate-button');
   const status = document.getElementById('settings-status');
-  let settings = {meter:'arch',theme:'dark', appName:'车辆APP', startupAnimation:true, wind:true, engineSound:true, shortcutName:'Activate'};
+  let settings = {meter:'arch',theme:'dark', appName:'车辆APP', startupAnimation:true, wind:!reduced.matches, engineSound:true, shortcutName:'Activate'};
   function apply() {
     document.documentElement.dataset.theme = settings.theme;
     document.querySelector('meta[name="theme-color"]').content = settings.theme === 'light' ? '#ffffff' : '#000000';
@@ -36,7 +36,9 @@
         meter:meterLabels.has(saved?.meter) ? saved.meter : 'arch',
         theme:saved?.theme === 'light' ? 'light' : 'dark',
         appName:typeof saved?.appName === 'string' ? saved.appName.trim().slice(0,40) || '车辆APP' : '车辆APP',
-        wind:saved?.wind !== false,
+        // Respect reduced motion as the initial preference only. The visible
+        // switch and the renderer must always use the same value.
+        wind:typeof saved?.wind==='boolean' ? saved.wind : !reduced.matches,
         engineSound:saved?.engineSound !== false,
         startupAnimation:saved?.startupAnimation !== false,
         shortcutName:typeof saved?.shortcutName === 'string' ? saved.shortcutName.trim() || 'Activate' : 'Activate'
