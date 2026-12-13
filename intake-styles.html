@@ -97,7 +97,7 @@ footer{border-top:1px solid #292b2e;padding-top:18px}footer p{color:#a5adb0;font
 #offline{font-size:.85rem;font-weight:400;color:#a5adb0;letter-spacing:0}
 #offline[data-ready]{color:#72e5e8}
 <!-- Intake and menu styles -->
-</style><link rel="stylesheet" href="intake.css?v=10"></head>
+</style><link rel="stylesheet" href="intake.css?v=11"></head>
 <body data-start-panel="intake"><main>
 <header>
   <div class="header-title">
@@ -113,6 +113,7 @@ footer{border-top:1px solid #292b2e;padding-top:18px}footer p{color:#a5adb0;font
 <section class="garage-intro"><div id="vehicle-radar" class="vehicle-radar" hidden></div><div class="meta"><span class="badge" id="car-kind">S 级赛车</span><span id="car-origin">QQ飞车</span></div><h1 aria-live="polite">终极迈凯轮</h1></section>
 <div class="stage" id="stage" tabindex="0" role="region" aria-label="赛车图集" aria-describedby="gesture">
   <div class="track"></div>
+  <div id="launch-captions" class="launch-captions" aria-hidden="true" hidden><span></span></div>
   <div id="empty-garage" class="empty-garage" hidden>
     <p>车库暂无车辆</p>
     <button type="button" class="secondary" data-open-intake>车辆入库</button>
@@ -120,7 +121,7 @@ footer{border-top:1px solid #292b2e;padding-top:18px}footer p{color:#a5adb0;font
 </div>
 <nav class="paging" aria-label="选择赛车"><div class="dot-strip"></div></nav>
 <p id="gesture" class="hint">左右滑动换车</p>
-<footer><p>续航、车锁与寻车，请在<span data-app-name>车辆APP</span>中查看。</p><a class="primary" href="shortcuts://run-shortcut?name=Activate">Activate</a></footer>
+<footer><p>续航、车锁与寻车，请在<span data-app-name>车辆APP</span>中查看。</p><a id="activate-button" class="primary" href="shortcuts://run-shortcut?name=Activate">Activate</a></footer>
 </div>
 <section id="intake-panel" class="intake" aria-labelledby="function-title" hidden>
   <section id="style-step" class="intake-form style-step" aria-labelledby="style-heading">
@@ -290,6 +291,7 @@ footer{border-top:1px solid #292b2e;padding-top:18px}footer p{color:#a5adb0;font
     <button type="button" class="primary" id="outline-apply" disabled>应用轮廓</button>
   </div>
 </dialog>
+<script src="activate.js?v=1" defer></script>
 <script src="settings.js?v=1" defer></script>
 <script src="garage.js?v=18" defer></script>
 <script src="studio.js?v=3.1" defer></script>
