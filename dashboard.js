@@ -85,7 +85,6 @@ const instruments = (() => {
   function paint(v) {
     level=Math.max(0,Math.min(1,v));
     surface.style.setProperty('--power',level.toFixed(3));
-    windTunnel.power(level);
     if(!style||style==='off')return;
     const rpm=revs(level);
     speed.textContent=Math.round(level*300);
@@ -125,21 +124,15 @@ const instruments = (() => {
     const start=performance.now();
     trajectory=time=>speedAt(Math.max(0,Math.min(duration,time-start)));
     function tick(time) {
-      // Keep the stream moving at the limiter without repainting gauge text.
-      if(mode==='hold' && time-start>=duration && level===1){
-        if(!windTunnel.enabled())return;
-        windTunnel.power(1,time);
-      } else {
-        paint(trajectory(time));
-        if(time-start>=duration && mode!=='hold'){
-          reset();
-          return;
-        }
+      paint(trajectory(time));
+      if (time-start>=duration) {
+        if (mode!=='hold') reset();
+        return;
       }
       raf=requestAnimationFrame(tick);
     }
     raf=requestAnimationFrame(tick);
   }
   return {choose,reset,hold(){run('hold')},release(){if(phase==='hold')run('release')},
-    launch(){if(!host.hasAttribute('hidden'))run('launch')},enabled:()=>style!=='off' || windTunnel.enabled()};
+    launch(){if(!host.hasAttribute('hidden'))run('launch')},enabled:()=>style!=='off'};
 })();
