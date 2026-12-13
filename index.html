@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="我的车库">
+<title>QQ飞车 · 我的车库</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<style>
+*{box-sizing:border-box}html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+html{background:#000;color-scheme:dark}
+body{position:fixed;inset:0}
+body{margin:0;background:#000;color:#eff2f3;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}main{max-width:960px;margin:auto;height:100%;height:100dvh;display:flex;flex-direction:column;padding:max(22px,env(safe-area-inset-top)) clamp(20px,5vw,55px) max(26px,env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #292b2e;padding-bottom:14px;font-weight:580;letter-spacing:.06em}button,a{font:inherit;cursor:pointer}button{background:none;border:0;color:inherit}header button{min-height:44px;color:#a6adae;font-size:.9rem}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #3be1ec;outline-offset:4px}
+[hidden]{display:none!important}
+.garage{display:flex;flex:1;flex-direction:column;min-height:0}
+h1{margin:.28em 0 0;font-size:clamp(2.35rem,7vw,4.5rem);font-weight:650;letter-spacing:-.045em;line-height:1.14}
+h1[data-local]{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.garage-intro{padding-top:clamp(28px,6vh,72px)}
+.meta{display:flex;align-items:center;gap:10px;color:#a4b2b5;font-size:.93rem}
+.meta .badge{font-size:.83rem;color:#67e4ec;border:1px solid #285158;padding:3px 8px;border-radius:5px}
+
+.stage{margin:0;min-width:0;min-height:0;flex:1;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);overflow:hidden;overflow:clip;position:relative;touch-action:pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline-offset:-3px;cursor:grab}
+.stage:active{cursor:grabbing}
+.track{display:flex;width:100%;height:100%;min-width:0;min-height:0;will-change:transform}
+.slide{flex:0 0 100%;min-width:0;display:grid;place-items:center;overflow:hidden;container-type:size}
+.frame{width:100%;width:min(100cqw,163.65cqh);max-height:100%;aspect-ratio:851/520;position:relative;will-change:transform}
+.frame img{width:100%;height:100%;object-fit:contain;display:block;position:absolute;inset:0;pointer-events:none}
+.stage:focus-visible{outline:2px solid #65e5e8}
+.paging{
+  display:grid;grid-template-columns:minmax(0,1fr);place-items:center;width:100%;
+  margin:0 auto;container-type:inline-size;overflow:clip;--dot-step:44px;--dot-duration:0ms;
+}
+.dot-strip[data-expanded="true"]{--dot-step:min(44px,calc(100cqw / var(--dot-count,5)))}
+.dot-strip{
+  display:flex;
+  transform:translateX(calc(var(--dot-shift,0) * var(--dot-step)));
+  transition:transform 280ms cubic-bezier(.35,0,.25,1);
+}
+.dot{
+  position:relative;isolation:isolate;padding:0;width:var(--dot-step);height:44px;
+  display:grid;place-items:center;border-radius:12px;
+  opacity:1;
+  transition:opacity 340ms ease-in-out var(--dot-enter-delay,0ms),
+    transform 300ms ease-in-out var(--dot-enter-delay,0ms),width 280ms cubic-bezier(.35,0,.25,1);
+}
+.dot:disabled{
+  pointer-events:none;opacity:0;transform:scale(.8);
+  transition:opacity 270ms ease-in-out,transform 280ms ease-in-out,width 280ms cubic-bezier(.35,0,.25,1);
+}
+.dot::before,.dot::after{content:"";grid-area:1/1;pointer-events:none}
+.dot::before{
+  width:min(6px,calc(var(--dot-step)*.58));height:6px;border-radius:50%;background:#536064;
+  transform:scale(var(--dot-scale,1));
+  transition:transform var(--dot-duration) cubic-bezier(.22,.7,.2,1);
+}
+.dot::after{
+  width:min(21px,calc(var(--dot-step)*1.8));height:20px;border-radius:47% 55% 51% 44%;
+  background:
+    radial-gradient(circle at 50% 49%,#c8fffb 0 19%,#89f6f0 24%,#54e4e8b3 35%,transparent 67%),
+    radial-gradient(ellipse at 38% 63%,#3ceaf06b 0%,transparent 64%),
+    radial-gradient(ellipse at 65% 38%,#7bf6eb70 0%,transparent 62%);
+  filter:blur(.7px);
+  opacity:var(--dot-ink,0);
+  transform:scale(var(--halo-scale,.64));
+  transition:transform var(--dot-duration) cubic-bezier(.22,.7,.2,1),opacity var(--dot-duration) ease-out;
+}
+.hint{text-align:center;color:#99a5a7;font-size:.85rem;margin:0 0 18px}
+footer{border-top:1px solid #292b2e;padding-top:18px}footer p{color:#a5adb0;font-size:.95rem;margin:0 0 14px}.primary{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;text-decoration:none;background:#72e5e8;color:#051315;border-radius:12px;font-weight:650}
+@media(max-height:680px){
+  main{padding-block:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-bottom))}
+  header{padding-bottom:8px}
+  .garage-intro{padding-top:12px}
+  h1{font-size:clamp(1.6rem,5svh,2.15rem)}
+  .hint{margin-bottom:8px}
+  footer{padding-top:10px}
+  footer p{margin-bottom:8px}
+  .primary{min-height:44px}
+}
+@media(orientation:landscape) and (max-height:540px){
+  main{padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right))}
+  .garage{display:grid;grid-template-columns:minmax(0,1fr) minmax(215px,35%);grid-template-rows:auto 1fr auto auto;column-gap:18px}
+  .stage{grid-column:1;grid-row:1/4}
+  .garage-intro,footer{grid-column:2}
+  .paging{grid-column:1;grid-row:4}
+  footer{grid-row:3/5}
+  .hint{grid-column:2;grid-row:2;align-self:end;margin:0 0 10px;text-align:left}
+  .garage-intro{grid-row:1;align-self:start}
+  h1{font-size:1.65rem}
+}
+@media(orientation:landscape) and (max-height:340px){
+  .hint{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *{scroll-behavior:auto}
+  .dot-strip,.dot,.dot:disabled{transition:none}
+}
+#offline{font-size:.85rem;font-weight:400;color:#a5adb0;letter-spacing:0}
+#offline[data-ready]{color:#72e5e8}
+<!-- Intake and menu styles -->
+</style><link rel="stylesheet" href="intake.css?v=9"></head>
+<body><main>
+<header>
+  <div class="header-title">
+    <button class="icon-button wrench" id="open-menu" type="button" aria-label="打开车库菜单" aria-haspopup="dialog" aria-controls="garage-menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.8 6.1 18 2.9a6 6 0 0 0-7.8 7.3L3.6 16.8a2.5 2.5 0 0 0 3.6 3.6l6.6-6.6A6 6 0 0 0 21.1 6l-3.2 3.2-3.1-3.1Z"/></svg>
+    </button>
+    <button type="button" class="icon-button page-back" id="page-back" aria-label="返回上一级" hidden>‹</button>
+    <span id="function-title">我的车库</span>
+  </div>
+  <small id="offline" role="status">正在准备离线车库</small>
+</header>
+<div class="garage" id="garage-panel">
+<section class="garage-intro"><div id="vehicle-radar" class="vehicle-radar" hidden></div><div class="meta"><span class="badge" id="car-kind">S 级赛车</span><span id="car-origin">QQ飞车</span></div><h1 aria-live="polite">终极迈凯轮</h1></section>
+<div class="stage" id="stage" tabindex="0" role="region" aria-label="赛车图集" aria-describedby="gesture">
+  <div class="track"></div>
+  <div id="empty-garage" class="empty-garage" hidden>
+    <p>车库暂无车辆</p>
+    <button type="button" class="secondary" data-open-intake>车辆入库</button>
+  </div>
+</div>
+<nav class="paging" aria-label="选择赛车"><div class="dot-strip"></div></nav>
+<p id="gesture" class="hint">左右滑动换车</p>
+<footer><p>续航、车锁与寻车，请在车辆APP中查看。</p><a class="primary" href="shortcuts://run-shortcut?name=Activate">Activate</a></footer>
+</div>
+<section id="intake-panel" class="intake" aria-labelledby="function-title" hidden>
+  <section id="style-step" class="intake-form style-step" aria-labelledby="style-heading">
+    <h2 id="style-heading" tabindex="-1">选择修图风格</h2>
+    <p class="style-help">可多选。把提示词和原图一起发给支持图片编辑的 AI。</p>
+    <fieldset class="style-options" aria-label="车辆修图风格">
+      <label><input type="checkbox" value="studio"><span>黑底棚拍</span></label>
+      <label><input type="checkbox" value="realistic"><span>清晰写实</span></label>
+      <label><input type="checkbox" value="metal"><span>金属质感</span></label>
+      <label><input type="checkbox" value="neon"><span>夜景霓虹</span></label>
+      <label><input type="checkbox" value="race"><span>赛道动感</span></label>
+      <label><input type="checkbox" value="cinema"><span>电影质感</span></label>
+      <label><input type="checkbox" value="retro"><span>复古胶片</span></label>
+      <label><input type="checkbox" value="minimal"><span>极简画面</span></label>
+    </fieldset>
+    <div id="style-result" class="style-result" hidden>
+      <label for="style-prompt">修图提示词</label>
+      <textarea id="style-prompt" rows="6" readonly spellcheck="false"></textarea>
+      <button type="button" class="secondary" id="copy-style-prompt">复制提示词</button>
+      <p id="style-status" role="status"></p>
+    </div>
+    <div class="style-navigation">
+      <button type="button" class="secondary" id="skip-style">跳过</button>
+      <button type="button" class="primary" id="next-style" disabled>下一步</button>
+    </div>
+  </section>
+  <form id="intake-form" class="intake-form" hidden>
+    <button type="button" class="secondary intake-style-back" id="back-to-style">返回风格选择</button>
+    <label class="image-picker">
+      <input id="vehicle-image" type="file" accept="image/*" aria-label="上传车辆图片" required>
+      <span class="picker-empty" id="picker-empty">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5-9 11"/></svg>
+        <strong>上传车辆图片</strong><span>从相册或文件选择</span>
+      </span>
+      <img id="vehicle-preview" class="vehicle-preview" alt="待入库车辆预览" hidden>
+      <span id="replace-image" class="replace-image" hidden>换一张</span>
+    </label>
+    <div class="studio-outline-actions">
+      <button type="button" class="secondary" id="studio-outline" aria-haspopup="dialog" disabled>圈选车身</button>
+      <button type="button" class="secondary" id="studio-outline-reset" hidden>恢复自动</button>
+    </div>
+    <fieldset id="studio-controls" class="studio-controls" hidden>
+      <legend class="sr-only">棚拍图片设置</legend>
+      <div class="studio-modes" role="group" aria-label="图片处理模式">
+        <button type="button" class="studio-pill" data-studio-mode="cutout" aria-pressed="false">智能抠图</button>
+        <button type="button" class="studio-pill" data-studio-mode="spotlight" aria-pressed="false">暗黑融边</button>
+        <button type="button" class="studio-pill" data-studio-mode="fit" aria-pressed="false">原图适配</button>
+      </div>
+      <div class="studio-actions" role="group" aria-label="图片调整">
+        <button type="button" class="studio-toggle" id="studio-flip" aria-pressed="false">水平翻转</button>
+        <button type="button" class="studio-toggle" id="studio-enhance" aria-pressed="true">棚拍光效</button>
+        <button type="button" class="studio-toggle" id="studio-compare" aria-pressed="false">对比原图</button>
+      </div>
+      <label class="studio-slider" id="studio-strength-row">
+        <span id="studio-strength-label">抠图范围</span>
+        <input type="range" id="studio-strength" min="15" max="85" step="5" value="50" aria-labelledby="studio-strength-label">
+        <output for="studio-strength" id="studio-strength-value">50</output>
+      </label>
+    </fieldset>
+    <label class="name-label" for="vehicle-name">车辆名称 <span>选填</span></label>
+    <input class="vehicle-name" id="vehicle-name" type="text" maxlength="36" placeholder="留空时使用图片文件名" autocomplete="off">
+    <label class="name-label" for="vehicle-grade">车辆等级</label>
+    <select class="vehicle-name vehicle-grade" id="vehicle-grade">
+      <option value="S级赛车">S级赛车</option>
+      <option value="A级赛车">A级赛车</option>
+      <option value="B级赛车">B级赛车</option>
+      <option value="C级赛车">C级赛车</option>
+      <option value="other">其他（手动输入）</option>
+    </select>
+    <input class="vehicle-name custom-grade" id="vehicle-grade-custom" type="text" maxlength="24" aria-label="手动输入车辆等级" placeholder="请输入车辆等级" hidden disabled>
+    <button class="primary save-vehicle" id="save-vehicle" type="submit" disabled>加入车库</button>
+    <p class="intake-note">图片在本机处理并保存。</p>
+    <p id="intake-status" class="intake-status" role="status"></p>
+  </form>
+</section>
+<section id="departure-panel" class="intake" aria-labelledby="function-title" hidden>
+  <div class="departure-content">
+    <p id="departure-count" class="departure-count"></p>
+    <ul id="departure-list" class="departure-list" aria-label="车辆列表"></ul>
+    <div id="empty-departure" class="empty-garage" hidden>
+      <p>车库暂无车辆</p>
+      <button type="button" class="secondary" data-open-intake>车辆入库</button>
+    </div>
+    <p class="departure-status" id="departure-status" role="status"></p>
+  </div>
+</section>
+<section id="attributes-panel" class="intake" hidden>
+  <div class="intake-form">
+    <div id="attributes-picker">
+      <p class="style-help">选择车辆，设置五项属性。</p>
+      <div id="attributes-vehicles" class="drawer-cards"></div>
+      <p id="attributes-empty" hidden>车库暂无车辆</p>
+    </div>
+    <form id="attributes-form" hidden>
+      <h2 id="attributes-name"></h2>
+      <p class="style-help">平跑极速、氮气 0–300；加速、操控、稳定 0–100。数值越高代表该项越强。</p>
+      <div id="attribute-fields"></div>
+      <button type="submit" class="primary save-vehicle">保存属性</button>
+      <p id="attributes-status" role="status"></p>
+    </form>
+  </div>
+</section>
+<p class="sr-only" id="garage-status" role="status"></p>
+</main>
+<dialog class="garage-menu" id="garage-menu" aria-label="车库菜单">
+  <div class="drawer-head"><button type="button" class="icon-button" id="management-back" aria-label="返回上一级" hidden>‹</button><strong>车库菜单</strong>
+    <button type="button" class="icon-button close-menu" id="close-menu" aria-label="关闭菜单" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <nav class="drawer-cards" aria-label="车库功能">
+    <button class="drawer-card" type="button" data-panel="garage" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-6 9 6v12M7 21V11h10v10M7 15h10M7 18h10"/></svg>
+      <span>我的车库</span>
+    </button>
+    <details class="vehicle-management" id="vehicle-management">
+      <summary class="drawer-card">车辆管理</summary>
+      <div class="management-children">
+    <button class="drawer-card" type="button" data-panel="intake">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4M12 17V3m-5 5 5-5 5 5"/></svg>
+      <span>车辆入库</span>
+    </button>
+    <button class="drawer-card" type="button" data-panel="departure">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5M12 16V3m-5 5 5-5 5 5"/></svg>
+      <span>车辆出库</span>
+    </button>
+    <button class="drawer-card" type="button" data-panel="attributes">车辆属性</button>
+      </div>
+    </details>
+  </nav>
+</dialog>
+<dialog class="remove-dialog" id="remove-dialog" aria-labelledby="remove-title" aria-describedby="remove-description">
+  <form id="remove-form">
+    <button type="button" class="icon-button dialog-back" data-close-dialog="remove-dialog" aria-label="返回上一级">‹</button>
+    <h2 id="remove-title">确认删除车辆</h2>
+    <p id="remove-description"></p>
+    <p class="departure-status" id="remove-status" role="status"></p>
+    <div class="remove-actions">
+      <button type="button" class="secondary" id="cancel-remove" autofocus>取消</button>
+      <button type="submit" class="danger" id="confirm-remove">删除</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="studio-outline-dialog" class="outline-dialog" aria-labelledby="outline-title" aria-describedby="outline-help">
+  <button type="button" class="icon-button dialog-back" data-close-dialog="studio-outline-dialog" aria-label="返回上一级">‹</button>
+  <h2 id="outline-title">圈选车身</h2>
+  <p id="outline-help">沿原图的车身外缘画一圈，也可以逐点点按。把轮胎和后视镜一起圈进去。</p>
+  <div class="outline-photo"><canvas id="studio-outline-canvas" aria-label="用于圈选车身的原图"></canvas></div>
+  <p class="outline-hint" id="outline-hint" role="status">应用后保留圈内像素。</p>
+  <div class="outline-dialog-actions">
+    <button type="button" class="secondary" id="outline-cancel" autofocus>取消</button>
+    <button type="button" class="secondary" id="outline-clear">重画</button>
+    <button type="button" class="primary" id="outline-apply" disabled>应用轮廓</button>
+  </div>
+</dialog>
+<script src="garage.js?v=18" defer></script>
+<script src="studio.js?v=3.1" defer></script>
+<script src="studio-outline.js?v=1" defer></script>
+<script src="intake.js?v=8.2" defer></script><script>
+async function prepareGarage() {
+  const status = document.getElementById('offline');
+  try {
+    const registration = await navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'});
+    const worker = registration.installing || registration.waiting || registration.active;
+    if (!worker) throw new Error('No worker');
+    function updateStatus() {
+      if (worker.state === 'activated') {
+        status.textContent = '离线可用';
+        status.dataset.ready = '';
+      } else if (worker.state === 'redundant' && !registration.active) {
+        status.textContent = '离线准备失败，请刷新';
+      }
+    }
+    worker.addEventListener('statechange', updateStatus);
+    updateStatus();
+  } catch {
+    status.textContent = '离线准备失败，请刷新';
+  }
+}
+prepareGarage();
+</script></body></html>
