@@ -193,3 +193,27 @@ header .wrench{margin-left:-10px;color:#72e5e8}
 .attribute-field input{width:100%;min-height:48px;border:1px solid #30454b;border-radius:10px;padding:10px;background:#10191d;color:inherit;font:inherit}
 #attributes-name{font-size:1.4rem;margin-top:0}
 #attributes-status{color:#b9ecee}
+.settings-theme{border:0;padding:0;margin:0}
+.settings-theme legend{font-size:1.2rem;font-weight:650;margin-bottom:14px}
+.settings-theme label{display:flex;gap:12px;align-items:center;min-height:52px;border:1px solid #30454b;background:#10191d;border-radius:10px;padding:10px 14px;margin:8px 0;cursor:pointer}
+.settings-theme input{accent-color:#429aa3;width:18px;height:18px}
+#settings-status{color:#b9ecee;font-size:.9rem}
+html[data-theme="light"]{background:#fff;color-scheme:light}
+html[data-theme="light"] body{background:#fff;color:#172a30}
+html[data-theme="light"] :is(header,footer){border-color:#d9e3e6}
+html[data-theme="light"] :is(.hint,footer p,.meta,.style-help,.intake-note,.name-label span,.picker-empty>span,.departure-count){color:#51646c}
+html[data-theme="light"] :is(.garage-menu,.remove-dialog,.outline-dialog){background:#fff;color:#172a30;border-color:#c8d8dc}
+html[data-theme="light"] :is(.drawer-card,.vehicle-name,.secondary,.studio-pill,.studio-toggle,.style-options span,.settings-theme label,.attribute-field input,.departure-row){background:#f3f7f8;color:#223b43;border-color:#c0d1d6}
+html[data-theme="light"] :is(.studio-controls,#style-prompt){background:#f8fbfc;color:#172a30;border-color:#c0d1d6}
+html[data-theme="light"] :is(.drawer-card[aria-current="page"],.studio-pill[aria-pressed="true"],.studio-toggle[aria-pressed="true"],.style-options input:checked+span){background:#def3f4;color:#09646d;border-color:#338b94}
+html[data-theme="light"] :is(.intake-status,.departure-status,#style-status,#settings-status,.outline-dialog p,.studio-slider,.studio-slider output){color:#27636a}
+html[data-theme="light"] :is(#offline[data-ready],header .wrench,.meta .badge,#studio-outline,.vehicle-management summary::after){color:#087982}
+html[data-theme="light"] .meta .badge{border-color:#6aafb5}
+html[data-theme="light"] .stage{background:#000;border-radius:14px}
+html[data-theme="light"] .primary{background:#12818b;color:#fff}
+html[data-theme="light"] :is(.save-vehicle:disabled,.style-navigation .primary:disabled){background:#e0e8eb;color:#667d86}
+html[data-theme="light"] .vehicle-name::placeholder{color:#657b84}
+html[data-theme="light"] .remove-button{background:#fff0ed;color:#9a3225}
+html[data-theme="light"] .vehicle-radar text{fill:#275a63}
+html[data-theme="light"] .vehicle-radar polygon[fill="none"],html[data-theme="light"] .vehicle-radar line{stroke:#a3c1c6}
+html[data-theme="light"] .vehicle-radar polygon[fill="#72e5e833"]{stroke:#13808a;fill:#13808a33}

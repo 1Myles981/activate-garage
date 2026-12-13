@@ -97,7 +97,7 @@ footer{border-top:1px solid #292b2e;padding-top:18px}footer p{color:#a5adb0;font
 #offline{font-size:.85rem;font-weight:400;color:#a5adb0;letter-spacing:0}
 #offline[data-ready]{color:#72e5e8}
 <!-- Intake and menu styles -->
-</style><link rel="stylesheet" href="intake.css?v=9"></head>
+</style><link rel="stylesheet" href="intake.css?v=10"></head>
 <body data-start-panel="intake"><main>
 <header>
   <div class="header-title">
@@ -120,7 +120,7 @@ footer{border-top:1px solid #292b2e;padding-top:18px}footer p{color:#a5adb0;font
 </div>
 <nav class="paging" aria-label="选择赛车"><div class="dot-strip"></div></nav>
 <p id="gesture" class="hint">左右滑动换车</p>
-<footer><p>续航、车锁与寻车，请在车辆APP中查看。</p><a class="primary" href="shortcuts://run-shortcut?name=Activate">Activate</a></footer>
+<footer><p>续航、车锁与寻车，请在<span data-app-name>车辆APP</span>中查看。</p><a class="primary" href="shortcuts://run-shortcut?name=Activate">Activate</a></footer>
 </div>
 <section id="intake-panel" class="intake" aria-labelledby="function-title" hidden>
   <section id="style-step" class="intake-form style-step" aria-labelledby="style-heading">
@@ -223,6 +223,19 @@ footer{border-top:1px solid #292b2e;padding-top:18px}footer p{color:#a5adb0;font
     </form>
   </div>
 </section>
+<section id="settings-panel" class="intake" hidden>
+  <form id="settings-form" class="intake-form">
+    <fieldset class="settings-theme">
+      <legend>主题设置</legend>
+      <label><input type="radio" name="theme" value="dark" checked>深色主题</label>
+      <label><input type="radio" name="theme" value="light">浅色主题</label>
+    </fieldset>
+    <label class="name-label" for="linked-app-name">链接App名称</label>
+    <input class="vehicle-name" id="linked-app-name" maxlength="40" placeholder="车辆APP" autocomplete="off">
+    <button class="primary save-vehicle" type="submit">保存设置</button>
+    <p id="settings-status" role="status"></p>
+  </form>
+</section>
 <p class="sr-only" id="garage-status" role="status"></p>
 </main>
 <dialog class="garage-menu" id="garage-menu" aria-label="车库菜单">
@@ -250,6 +263,7 @@ footer{border-top:1px solid #292b2e;padding-top:18px}footer p{color:#a5adb0;font
     <button class="drawer-card" type="button" data-panel="attributes">车辆属性</button>
       </div>
     </details>
+    <button class="drawer-card" type="button" data-panel="settings">设置</button>
   </nav>
 </dialog>
 <dialog class="remove-dialog" id="remove-dialog" aria-labelledby="remove-title" aria-describedby="remove-description">
@@ -276,10 +290,11 @@ footer{border-top:1px solid #292b2e;padding-top:18px}footer p{color:#a5adb0;font
     <button type="button" class="primary" id="outline-apply" disabled>应用轮廓</button>
   </div>
 </dialog>
+<script src="settings.js?v=1" defer></script>
 <script src="garage.js?v=18" defer></script>
 <script src="studio.js?v=3.1" defer></script>
 <script src="studio-outline.js?v=1" defer></script>
-<script src="intake.js?v=8.2" defer></script><script>
+<script src="intake.js?v=9" defer></script><script>
 async function prepareGarage() {
   const status = document.getElementById('offline');
   try {

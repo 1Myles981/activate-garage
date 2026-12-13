@@ -126,19 +126,21 @@ document.querySelectorAll('[data-close-dialog]').forEach(button => {
 pageBack.addEventListener('click', () => {
   if (activePanel === 'intake' && !intakeForm.hidden) return showIntakeStep('styles', true);
   if (activePanel === 'attributes' && !attributesForm.hidden) return showAttributePicker();
+  const returningFromManagement = activePanel !== 'settings';
   openPanel('garage');
-  management.open = true;
+  management.open = returningFromManagement;
   menu.showModal();
 });
 function openPanel(panel) {
   activePanel = panel;
+  document.getElementById('settings-panel').hidden = panel !== 'settings';
   pageBack.hidden = panel === 'garage';
   attributesPanel.hidden = panel !== 'attributes';
   if (panel === 'attributes') showAttributePicker();
   garagePanel.hidden = panel !== 'garage';
   intakePanel.hidden = panel !== 'intake';
   departurePanel.hidden = panel !== 'departure';
-  functionTitle.textContent = {garage:'我的车库', intake:'车辆入库', departure:'车辆出库', attributes:'车辆属性'}[panel];
+  functionTitle.textContent = {garage:'我的车库', intake:'车辆入库', departure:'车辆出库', attributes:'车辆属性', settings:'设置'}[panel];
   if (panel === 'intake') showIntakeStep('styles');
   if (panel === 'departure') refreshDeparture();
   if (panel === 'intake' || panel === 'departure' || panel === 'attributes') document.getElementById('vehicle-management').open = true;
