@@ -249,6 +249,7 @@ gestureArea.addEventListener('pointerdown', event => {
     start: event.timeStamp, mode: 'pending'
   };
   stage.setPointerCapture(event.pointerId);
+  if (instruments.enabled()) engineSound.prime();
   if (instruments.enabled()) pointer.timer = setTimeout(() => {
     if (pointer?.mode !== 'pending' || launchSequence.busy) return;
     pointer.mode = 'hold';
@@ -256,6 +257,10 @@ gestureArea.addEventListener('pointerdown', event => {
   },330);
 });
 
+// Some mobile browsers unlock audio only at the end of a tap.
+gestureArea.addEventListener('touchend', () => {
+  if (instruments.enabled() && pointer?.mode !== 'swipe') engineSound.prime();
+}, {passive:true});
 function drawDrag() {
   dragFrame = 0;
   if (pointer?.mode !== 'swipe') return;

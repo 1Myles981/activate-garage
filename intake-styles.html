@@ -254,6 +254,10 @@ footer{border-top:1px solid #292b2e;padding-top:18px}footer p{color:#a5adb0;font
     <label class="settings-animation" for="startup-animation">
       <span>启动动画</span><input type="checkbox" id="startup-animation" role="switch" checked>
     </label>
+    <label class="settings-animation" for="engine-sound">
+      <span>发动机音效</span><input type="checkbox" id="engine-sound" role="switch" checked>
+    </label>
+    <p class="style-help">长按加速或播放启动动画时，轰鸣声随仪表转速变化。</p>
     <label class="name-label" for="shortcut-name">快捷指令名称</label>
     <input class="vehicle-name" id="shortcut-name" maxlength="80" placeholder="Activate" autocomplete="off">
     <p class="style-help">填写手机中已有快捷指令的准确名称。</p>
@@ -319,10 +323,11 @@ footer{border-top:1px solid #292b2e;padding-top:18px}footer p{color:#a5adb0;font
     <button type="button" class="primary" id="outline-apply" disabled>应用轮廓</button>
   </div>
 </dialog>
-<script src="dashboard.js?v=1" defer></script>
+<script src="engine.js?v=1" defer></script>
+<script src="dashboard.js?v=2" defer></script>
 <script src="activate.js?v=6" defer></script>
-<script src="garage.js?v=19" defer></script>
-<script src="settings.js?v=3" defer></script>
+<script src="garage.js?v=20" defer></script>
+<script src="settings.js?v=4" defer></script>
 <script src="studio.js?v=3.1" defer></script>
 <script src="studio-outline.js?v=1" defer></script>
 <script src="intake.js?v=10" defer></script><script>

@@ -81,11 +81,12 @@ const instruments = (() => {
     gear=arch?document.getElementById('arch-gear'):label(style==='twin'?200:355,100,25,'P',aqua,650);
     paint(0);
   }
+  const revs = speedFraction => Math.pow(speedFraction,.74);
   function paint(v) {
     level=Math.max(0,Math.min(1,v));
     surface.style.setProperty('--power',level.toFixed(3));
     if(!style||style==='off')return;
-    const rpm=Math.pow(level,.74);
+    const rpm=revs(level);
     speed.textContent=Math.round(level*300);
     gear.textContent=level>.001?'D':'P';
     for(const {pointer,trail,start,span,length,tach} of dials) {
@@ -98,27 +99,35 @@ const instruments = (() => {
   }
   function reset(){
     cancelAnimationFrame(raf);
+    engineSound.stop();
+    trajectory=null;
     phase='idle';
     paint(0);
   }
+  let trajectory=null;
   function run(mode) {
     cancelAnimationFrame(raf);
     phase=mode;
-    const t0=performance.now(), from=level;
+    const now=performance.now();
+    const from=trajectory ? trajectory(now) : level;
+    const release=mode==='release', launch=mode==='launch';
+    const duration=release ? 320+850*from : launch ? 3950 : 2300*(1-from)+120;
     const ease=x=>x*x*(3-2*x);
-    function tick(now) {
-      const t=Math.max(0,now-t0);
-      if(mode==='release') {
-        const u=Math.min(1,t/(320+850*from));
-        paint(from*(1-u)*(1-u));
-        if(u>=1)return reset();
-      } else if(mode==='launch') {
-        if(t>=3950)return reset();
-        paint(t<2100?from+(1-from)*ease(t/2100):1-ease(Math.max(0,(t-2360)/1590)));
-      } else {
-        const u=Math.min(1,t/(2300*(1-from)+120));
-        paint(from+(1-from)*ease(u));
-        if(u>=1)return;
+    const speedAt=t=>{
+      if (release) return from * (1-t/duration)**2;
+      if (launch && t>2100) return 1-ease(Math.max(0,(t-2360)/1590));
+      return from+(1-from)*ease(t/(launch?2100:duration));
+    };
+    if(style!=='off') {
+      engineSound.follow(mode,duration,t=>revs(speedAt(t)),t=>release || (launch && t>2360));
+    }
+    const start=performance.now();
+    trajectory=time=>speedAt(Math.max(0,Math.min(duration,time-start)));
+    function tick(time) {
+      paint(trajectory(time));
+      if (time-start>=duration) {
+        if (mode!=='hold') reset();
+        return;
       }
       raf=requestAnimationFrame(tick);
     }
